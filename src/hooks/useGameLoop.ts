@@ -1,13 +1,18 @@
 import { Engine } from "@/engine/Engine";
 import { Entity } from "@/engine/types";
+import { Group } from "expo-router/build/primitives/navigation.js";
 import { useEffect, useRef, useState } from "react";
+import { useWindowDimensions } from "react-native";
 
 export function useGameLoop() {
+    const { width, height } = useWindowDimensions()
     const engine = useRef(new Engine()).current
     const [snapshot, setSnapshot] = useState<{ entities: Entity[]; money: number }>({
         entities: [],
         money: engine.money
     })
+
+    engine.setScreen(width, height)
 
     useEffect(() => {
         let raf: number;
@@ -32,5 +37,9 @@ export function useGameLoop() {
         return () => cancelAnimationFrame(raf)
     }, [engine])
 
-    return { engine, ...snapshot }
+    return {
+        engine,
+        ground: engine.ground,
+        ...snapshot
+    }
 }

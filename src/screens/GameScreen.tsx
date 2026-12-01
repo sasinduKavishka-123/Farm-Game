@@ -1,13 +1,26 @@
 import { useGameLoop } from '@/hooks/useGameLoop'
-import React from 'react'
-import { Pressable, Text, View } from 'react-native'
+import React, { useEffect } from 'react'
+import { Pressable, Text, useWindowDimensions, View } from 'react-native'
 
 export default function GameScreen() {
-    const { engine, entities, money } = useGameLoop()
+    const { engine, entities, money, ground } = useGameLoop()
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#8bc34a' }}>
-            <Text className='mt-12 text-xl'>💰 {money}</Text>
+        <View style={{ flex: 1, backgroundColor: '#4e8f3a' }}>
+
+            <View
+                style={{
+                    position: "absolute",
+                    left: ground.x,
+                    top: ground.y,
+                    width: ground.w,
+                    height: ground.h,
+                    backgroundColor: "#8bc34a",
+                    borderWidth: 3,
+                    borderColor: "#5d4037",
+                    borderRadius: 12
+                }}
+            />
 
             {entities.map(e => (
                 <Pressable
@@ -20,6 +33,11 @@ export default function GameScreen() {
                     </Text>
                 </Pressable>
             ))}
+
+            <Text style={{
+                position:"absolute", top: 16, left: 16, fontSize: 20}}
+            >💰 {money}</Text>
+
         </View>
     )
 }

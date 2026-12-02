@@ -1,4 +1,5 @@
 
+import { ANIMALS } from "./config";
 import { Entity } from "./types";
 
 export class Engine {
@@ -41,6 +42,22 @@ export class Engine {
         const s = this.spriteSize
         e.x = Math.min(Math.max(e.x, g.x), g.x + g.w - s);
         e.y = Math.min(Math.max(e.y, g.y), g.y + g.h - s);
+    }
+
+    count(type: Entity["type"]){
+        return this.entities.filter(e => e.type === type).length
+    }
+
+    canBuyChicken(){
+        const cfg = ANIMALS.chicken
+        return this.money >= cfg.price && this.count("chicken") < cfg.max
+    }
+
+    buyChicken(): boolean{
+        if (!this.canBuyChicken()) return false
+        this.money -= ANIMALS.chicken.price
+        this.addChicken()
+        return true
     }
 
     addChicken() {

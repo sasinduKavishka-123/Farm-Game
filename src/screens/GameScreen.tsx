@@ -4,6 +4,7 @@ import React, { useEffect } from 'react'
 import * as NavigationBar from "expo-navigation-bar"
 import { Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { StatusBar } from "expo-status-bar"
+import { ANIMALS } from '@/engine/config'
 
 const BOB_SPEED = 10
 const BOB_HEIGHT = 4
@@ -16,6 +17,9 @@ function getBob(e: Entity, time: number) {
 
 export default function GameScreen() {
     const { engine, entities, money, ground } = useGameLoop()
+
+    const chickenCount = entities.filter(e => e.type === 'chicken').length
+    const canBuy = money >= ANIMALS.chicken.price && chickenCount < ANIMALS.chicken.max
 
     useEffect(() => {
         NavigationBar.setVisibilityAsync("hidden")
@@ -55,10 +59,31 @@ export default function GameScreen() {
                 </Pressable>
             ))}
 
-            <Text style={{
-                position: "absolute", top: 16, left: 16, fontSize: 20
+            {/* ******** By Animals ****** */}
+            <View style={{ position: "absolute", top: 12, left: 12, flexDirection: "row", gap: 8 }}>
+                <Pressable
+                    disabled={!canBuy}
+                    onPress={() => engine.buyChicken() }
+                    style={{
+                        opacity: canBuy ? 1 : 0.4, backgroundColor: "#fff8e1",
+                        borderRadius: 10, paddingHorizontal: 10,
+                        paddingVertical: 10, alignItems: "center"
+                    }}
+                >
+                    <Text style={{ fontSize: 24 }}>{ANIMALS.chicken.emoji}</Text>
+                    <Text style={{ fontSize: 12 }}>💰 {ANIMALS.chicken.price}</Text>
+                    <Text style={{ fontSize: 10 }}>{chickenCount}/{ANIMALS.chicken.max}</Text>
+                </Pressable>
+            </View>
+
+            <View style={{
+                position: "absolute", top: 16, right: 16,
+                backgroundColor: "#fff8e1", borderRadius: 10,
+                paddingHorizontal: 12, paddingVertical: 6
             }}
-            >💰 {money}</Text>
+            >
+                <Text style={{ fontSize: 20 }}> 💰 {money} </Text>
+            </View>
 
         </View>
     )

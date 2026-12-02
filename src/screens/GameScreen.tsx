@@ -5,6 +5,7 @@ import * as NavigationBar from "expo-navigation-bar"
 import { Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { StatusBar } from "expo-status-bar"
 import { ANIMALS } from '@/engine/config'
+import * as Haptics from "expo-haptics"
 
 const BOB_SPEED = 10
 const BOB_HEIGHT = 4
@@ -37,6 +38,13 @@ export default function GameScreen() {
 
     const chickenCount = entities.filter(e => e.type === 'chicken').length
     const canBuy = money >= ANIMALS.chicken.price && chickenCount < ANIMALS.chicken.max
+
+    const hanldeBuyChicken = () => {
+        const ok = engine.buyChicken()
+        if (ok) {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)
+        }
+    }
 
     useEffect(() => {
         NavigationBar.setVisibilityAsync("hidden")
@@ -94,7 +102,7 @@ export default function GameScreen() {
             <View style={{ position: "absolute", top: 12, left: 12, flexDirection: "row", gap: 8 }}>
                 <Pressable
                     disabled={!canBuy}
-                    onPress={() => engine.buyChicken()}
+                    onPress={hanldeBuyChicken}
                     style={{
                         opacity: canBuy ? 1 : 0.4, backgroundColor: "#fff8e1",
                         borderRadius: 10, paddingHorizontal: 10,

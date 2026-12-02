@@ -1,5 +1,5 @@
 
-import { ANIMALS } from "./config";
+import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY } from "./config";
 import { Entity } from "./types";
 
 export class Engine {
@@ -12,8 +12,11 @@ export class Engine {
     spriteSize = 32 + 10
     ground = { x: 0, y: 0, w: 0, h: 0 }
 
+    warehouse: Record<ProductType, number> = { egg: 0 }
+    capacity = WAREHOUSE_CAPACITY
+
     setScreen(width: number, height: number) {
-        if(width === this.width && height === this.height) return
+        if (width === this.width && height === this.height) return
 
         this.width = width
         this.height = height
@@ -44,16 +47,29 @@ export class Engine {
         e.y = Math.min(Math.max(e.y, g.y), g.y + g.h - s);
     }
 
-    count(type: Entity["type"]){
+    warehouseUsed(){
+        let used = 0
+        for (const key in this.warehouse){
+            const type = key as ProductType
+            used += this.warehouse[type] * PRODUCTS[type].size
+        }
+        return used
+    }
+
+    canStore(type: ProductType){
+        return this.warehouseUsed() + PRODUCTS[type].size <= this.capacity
+    }
+
+    count(type: Entity["type"]) {
         return this.entities.filter(e => e.type === type).length
     }
 
-    canBuyChicken(){
+    canBuyChicken() {
         const cfg = ANIMALS.chicken
         return this.money >= cfg.price && this.count("chicken") < cfg.max
     }
 
-    buyChicken(): boolean{
+    buyChicken(): boolean {
         if (!this.canBuyChicken()) return false
         this.money -= ANIMALS.chicken.price
         this.addChicken()
@@ -163,10 +179,13 @@ export class Engine {
 
     collect(id: number) {
         const e = this.entities.find(x => x.id === id)
-        if (e?.type === "egg") {
-            this.money += 10
-            this.remove(id)
-        }
+        if(!e || e.type !== "egg") return false
+        
+        if(!this.canStore("egg")) return false
+
+        this.warehouse.egg += 1
+        this.remove(id)
+        return true
     }
 
     private remove(id: number) {

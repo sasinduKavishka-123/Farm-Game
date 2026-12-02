@@ -6,9 +6,11 @@ import { useWindowDimensions } from "react-native";
 export function useGameLoop() {
     const { width, height } = useWindowDimensions()
     const engine = useRef(new Engine()).current
-    const [snapshot, setSnapshot] = useState<{ entities: Entity[]; money: number }>({
-        entities: [],
-        money: engine.money
+    const [snapshot, setSnapshot] = useState({
+        entities: [] as Entity[],
+        money: engine.money,
+        warehouse: { ...engine.warehouse },
+        used: 0
     })
 
     useEffect(() => {
@@ -27,7 +29,9 @@ export function useGameLoop() {
             engine.update(dt)
             setSnapshot({
                 entities: engine.entities.map(e => ({ ...e })),
-                money: engine.money
+                money: engine.money,
+                warehouse: { ...engine.warehouse },
+                used: engine.warehouseUsed()
             })
 
             raf = requestAnimationFrame(loop)

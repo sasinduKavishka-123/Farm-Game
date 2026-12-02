@@ -4,7 +4,7 @@ import React, { useEffect } from 'react'
 import * as NavigationBar from "expo-navigation-bar"
 import { Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { StatusBar } from "expo-status-bar"
-import { ANIMALS } from '@/engine/config'
+import { ANIMALS, PRODUCTS, WAREHOUSE_CAPACITY } from '@/engine/config'
 import * as Haptics from "expo-haptics"
 
 const BOB_SPEED = 10
@@ -34,7 +34,7 @@ function getDropOffset(age: number) {
 }
 
 export default function GameScreen() {
-    const { engine, entities, money, ground } = useGameLoop()
+    const { engine, entities, money, ground, warehouse, used } = useGameLoop()
 
     const chickenCount = entities.filter(e => e.type === 'chicken').length
     const canBuy = money >= ANIMALS.chicken.price && chickenCount < ANIMALS.chicken.max
@@ -54,6 +54,17 @@ export default function GameScreen() {
         <View style={{ flex: 1, backgroundColor: '#4e8f3a' }}>
 
             <StatusBar hidden />
+
+            <View style={{
+                position: "absolute", top: 12, alignSelf: "center",
+                backgroundColor: "#fff8e1", borderRadius: 10,
+                paddingHorizontal: 12, paddingVertical: 6, alignItems: "center"
+            }}>
+                <Text style={{ fontSize: 14 }}>🏠 {used}/{WAREHOUSE_CAPACITY}</Text>
+                <Text style={{fontSize: 14}}>
+                    {PRODUCTS.egg.emoji} {warehouse.egg}
+                </Text>
+            </View>
 
             <View
                 style={{

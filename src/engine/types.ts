@@ -14,4 +14,5 @@ export type Entity = {
     wait?: number;
     speed?: number;
     facing?: 1 | -1;    // 1 = right, -1 = left
+    bobPhase?: number;
 }

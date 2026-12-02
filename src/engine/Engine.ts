@@ -58,7 +58,8 @@ export class Engine {
             state: "idel",
             wait: Math.random() * 2,
             speed: 30 + Math.random() * 20,
-            facing: 1
+            facing: 1,
+            bobPhase: Math.random() * Math.PI * 2
         })
     }
 

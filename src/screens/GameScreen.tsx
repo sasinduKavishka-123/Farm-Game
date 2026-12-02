@@ -9,10 +9,27 @@ import { ANIMALS } from '@/engine/config'
 const BOB_SPEED = 10
 const BOB_HEIGHT = 4
 
+const POP_TIME = 0.5
+const DROP_HEIGHT = 150
+
+// ********** Animal movement BOB ********************
 function getBob(e: Entity, time: number) {
     if (e.type !== "chicken" || e.state !== "walking") return 0
 
     return -Math.abs(Math.sin(time * BOB_SPEED + (e.bobPhase ?? 0))) * BOB_HEIGHT
+}
+
+// *********** entity popup ********************
+function getPopScale(age: number) {
+    const t = Math.min(age / POP_TIME, 1)
+    const c1 = 2.1
+    const c3 = c1 + 1
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
+}
+
+function getDropOffset(age: number) {
+    const t = Math.min(age / POP_TIME, 1)
+    return -Math.pow(1 - t, 2) * DROP_HEIGHT
 }
 
 export default function GameScreen() {
@@ -44,26 +61,40 @@ export default function GameScreen() {
                 }}
             />
 
-            {entities.map(e => (
-                <Pressable
-                    key={e.id}
-                    onPress={() => engine.collect(e.id)}
-                    style={{ position: "absolute", left: e.x, top: e.y + getBob(e, engine.time) }}
-                >
-                    <Text style={{
-                        fontSize: 32,
-                        transform: [{ scaleX: e.type === "chicken" && e.facing === 1 ? -1 : 1 }]
-                    }}>
-                        {e.type === "chicken" ? "🐔" : "🥚"}
-                    </Text>
-                </Pressable>
-            ))}
+            {/* ******** entities **********  */}
+            {entities.map(e => {
+                const age = e.age ?? 99
+                const popping = age < POP_TIME
+                const scale = popping ? getPopScale(age) : 1
+                const drop = popping && e.type === "chicken" ? getDropOffset(age) : 0
 
-            {/* ******** By Animals ****** */}
+                return (
+                    <Pressable
+                        key={e.id}
+                        onPress={() => engine.collect(e.id)}
+                        style={{
+                            position: "absolute", left: e.x,
+                            top: e.y + getBob(e, engine.time) + drop
+                        }}
+                    >
+                        <Text style={{
+                            fontSize: 32,
+                            transform: [
+                                { scale },
+                                { scaleX: e.facing === 1 ? -1 : 1 }
+                            ]
+                        }}>
+                            {e.type === "chicken" ? "🐔" : "🥚"}
+                        </Text>
+                    </Pressable>
+                )
+            })}
+
+            {/* ******** Buy Animals ****** */}
             <View style={{ position: "absolute", top: 12, left: 12, flexDirection: "row", gap: 8 }}>
                 <Pressable
                     disabled={!canBuy}
-                    onPress={() => engine.buyChicken() }
+                    onPress={() => engine.buyChicken()}
                     style={{
                         opacity: canBuy ? 1 : 0.4, backgroundColor: "#fff8e1",
                         borderRadius: 10, paddingHorizontal: 10,

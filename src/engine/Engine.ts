@@ -76,7 +76,8 @@ export class Engine {
             wait: Math.random() * 2,
             speed: 30 + Math.random() * 20,
             facing: 1,
-            bobPhase: Math.random() * Math.PI * 2
+            bobPhase: Math.random() * Math.PI * 2,
+            age: 0
         })
     }
 
@@ -133,6 +134,8 @@ export class Engine {
         const maxY = g.y + g.h - s
 
         for (const e of [...this.entities]) {
+
+            e.age = (e.age ?? 0) + dt
 
             if (e.type === "chicken") {
                 this.wander(e, dt)

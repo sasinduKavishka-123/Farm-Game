@@ -33,7 +33,7 @@ export function useGameLoop() {
             raf = requestAnimationFrame(loop)
         }
 
-        engine.addChicken();
+        // engine.addChicken();
         raf = requestAnimationFrame(loop)
         return () => cancelAnimationFrame(raf)
     }, [engine])

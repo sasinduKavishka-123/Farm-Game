@@ -6,12 +6,14 @@ export class Engine {
     money = 100
     time = 0
     private nextId = 1
-    width = 640
-    height = 360
-    spriteSize = 32
+    width = 0
+    height = 0
+    spriteSize = 32 + 10
     ground = { x: 0, y: 0, w: 0, h: 0 }
 
     setScreen(width: number, height: number) {
+        if(width === this.width && height === this.height) return
+
         this.width = width
         this.height = height
 
@@ -27,6 +29,10 @@ export class Engine {
         // put entities back to ground
         for (const e of this.entities) {
             this.clampToGround(e)
+            if (e.type === "chicken") {
+                e.state = "idel"
+                e.wait = 0
+            }
         }
     }
 
@@ -38,15 +44,63 @@ export class Engine {
     }
 
     addChicken() {
+        const g = this.ground
+        const s = this.spriteSize
+
         this.entities.push({
             id: this.nextId++,
             type: "chicken",
-            x: Math.random() * this.width,
-            y: Math.random() * this.height,
-            vx: (Math.random() - 0.5) * 50,
-            vy: (Math.random() - 0.5) * 50,
-            timer: 5
+            x: g.x + Math.random() * (g.w - s),
+            y: g.y + Math.random() * (g.h - s),
+            vx: 0,
+            vy: 0,
+            timer: 5,
+            state: "idel",
+            wait: Math.random() * 2,
+            speed: 30 + Math.random() * 20,
+            facing: 1
         })
+    }
+
+    private pickTarget(e: Entity, radius = 90) {
+        const g = this.ground
+        const s = this.spriteSize
+        const rx = e.x + (Math.random() * 2 - 1) * radius
+        const ry = e.y + (Math.random() * 2 - 1) * radius
+
+        e.tx = Math.min(Math.max(rx, g.x), g.x + g.w - s)
+        e.ty = Math.min(Math.max(ry, g.y), g.y + g.h - s)
+    }
+
+    private wander(e: Entity, dt: number) {
+        if (e.state === "idel") {
+            e.wait = (e.wait ?? 0) - dt
+            if (e.wait <= 0) {
+                this.pickTarget(e)
+                e.state = "walking"
+            }
+            return
+        }
+
+        //  ********* walking *********
+        const dx = (e.tx ?? e.x) - e.x
+        const dy = (e.ty ?? e.y) - e.y
+        const dist = Math.hypot(dx, dy)
+        const step = (e.speed ?? 40) * dt
+
+        if (dist <= step) {
+            e.x = e.tx ?? e.x
+            e.y = e.ty ?? e.y
+            e.state = "idel"
+            e.wait = 1 + Math.random() * 3
+        }
+        else {
+            e.x += (dx / dist) * step
+            e.y += (dy / dist) * step
+            if (Math.abs(dx) > 0.5) {
+                e.facing = dx > 0 ? 1 : -1
+            }
+        }
     }
 
     update(dt: number) {
@@ -61,16 +115,11 @@ export class Engine {
         const maxY = g.y + g.h - s
 
         for (const e of [...this.entities]) {
+
             if (e.type === "chicken") {
-                e.x += e.vx * dt
-                e.y += e.vy * dt
-
-                if (e.x < minX) { e.x = minX; e.vx = Math.abs(e.vx); }
-                if (e.x > maxX) { e.x = maxX; e.vx = -Math.abs(e.vx); }
-                if (e.y < minY) { e.y = minY; e.vy = Math.abs(e.vy); }
-                if (e.y > maxY) { e.y = maxY; e.vy = -Math.abs(e.vy); }
-
+                this.wander(e, dt)
                 e.timer -= dt
+
                 if (e.timer <= 0) {
                     e.timer = 5
                     this.entities.push({
@@ -83,7 +132,8 @@ export class Engine {
                         timer: 8       // spoil time
                     })
                 }
-            } else if (e.type === "egg") {
+            }
+            else if (e.type === "egg") {
                 e.timer -= dt
                 if (e.timer <= 0) this.remove(e.id)
             }

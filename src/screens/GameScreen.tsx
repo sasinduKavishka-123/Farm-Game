@@ -28,14 +28,18 @@ export default function GameScreen() {
                     onPress={() => engine.collect(e.id)}
                     style={{ position: "absolute", left: e.x, top: e.y }}
                 >
-                    <Text style={{ fontSize: 32 }}>
+                    <Text style={{
+                        fontSize: 32,
+                        transform: [{ scaleX: e.type === "chicken" && e.facing === 1 ? -1 : 1 }]
+                    }}>
                         {e.type === "chicken" ? "🐔" : "🥚"}
                     </Text>
                 </Pressable>
             ))}
 
             <Text style={{
-                position:"absolute", top: 16, left: 16, fontSize: 20}}
+                position: "absolute", top: 16, left: 16, fontSize: 20
+            }}
             >💰 {money}</Text>
 
         </View>

@@ -1,3 +1,4 @@
+import { ProductType } from "./config";
 
 export type Entity = {
     id: number;
@@ -17,4 +18,12 @@ export type Entity = {
     bobPhase?: number;
 
     age?: number;
+}
+
+export type Truck = {
+    status: "waiting" | "away"
+    cargo: Record<ProductType, number>
+    timeLeft: number
+    pendingMoney: number
+    capacity: number
 }

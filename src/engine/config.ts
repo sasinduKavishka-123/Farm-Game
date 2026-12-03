@@ -4,9 +4,11 @@ export const ANIMALS = {
 } as const
 
 export const PRODUCTS = {
-    egg: {value: 10, size: 5, emoji: "🥚"}
+    egg: {value: 10, size: 1, emoji: "🥚"}
 } as const
 
 export type ProductType = keyof typeof PRODUCTS
 
 export const WAREHOUSE_CAPACITY = 20
+export const TRUCK_CAPACITY = 10
+export const TRIP_TIME = 15

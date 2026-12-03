@@ -1,6 +1,7 @@
 
-import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY } from "./config";
-import { Entity } from "./types";
+import { use } from "react";
+import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME } from "./config";
+import { Entity, Truck } from "./types";
 
 export class Engine {
     entities: Entity[] = []
@@ -15,6 +16,15 @@ export class Engine {
     warehouse: Record<ProductType, number> = { egg: 0 }
     capacity = WAREHOUSE_CAPACITY
 
+    truck: Truck = {
+        status: "waiting",
+        cargo: { egg: 0 },
+        timeLeft: 0,
+        pendingMoney: 0,
+        capacity: TRUCK_CAPACITY
+    }
+
+    // ********** set screen resolutuion *************
     setScreen(width: number, height: number) {
         if (width === this.width && height === this.height) return
 
@@ -22,10 +32,10 @@ export class Engine {
         this.height = height
 
         const w = width * 0.5
-        const h = height * 0.7
+        const h = height * 0.65
         this.ground = {
-            x: (width - w) / 2,
-            y: (height - h) / 2 + 10,
+            x: (width - w) / 2 + 16,
+            y: (height - h) / 2 + 22,
             w,
             h
         }
@@ -47,16 +57,17 @@ export class Engine {
         e.y = Math.min(Math.max(e.y, g.y), g.y + g.h - s);
     }
 
-    warehouseUsed(){
+    // ********** warehouse *************
+    warehouseUsed() {
         let used = 0
-        for (const key in this.warehouse){
+        for (const key in this.warehouse) {
             const type = key as ProductType
             used += this.warehouse[type] * PRODUCTS[type].size
         }
         return used
     }
 
-    canStore(type: ProductType){
+    canStore(type: ProductType) {
         return this.warehouseUsed() + PRODUCTS[type].size <= this.capacity
     }
 
@@ -64,6 +75,70 @@ export class Engine {
         return this.entities.filter(e => e.type === type).length
     }
 
+    // ********** Truck *************
+    truckUsed() {
+        let used = 0
+        for (const key in this.truck.cargo) {
+            const type = key as ProductType
+            used += this.truck.cargo[type] * PRODUCTS[type].size
+        }
+        return used
+    }
+
+    cargoValue() {
+        let total = 0
+        for (const key in this.truck.cargo) {
+            const type = key as ProductType
+            total += this.truck.cargo[type] * PRODUCTS[type].value
+        }
+        return total
+    }
+
+    loadToTruck(type: ProductType): boolean {
+        if (this.truck.status !== "waiting") return false
+        if (this.warehouse[type] <= 0) return false
+        if (this.truckUsed() + PRODUCTS[type].size > this.truck.capacity) return false
+
+        this.warehouse[type] -= 1
+        this.truck.cargo[type] += 1
+        return true
+    }
+
+    unloadFromTruck(type: ProductType): boolean {
+        if (this.truck.status !== "waiting") return false
+        if (this.truck.cargo[type] <= 0) return false
+
+        this.truck.cargo[type] -= 1
+        this.warehouse[type] += 1
+        return true
+    }
+
+    sendTruck(): boolean {
+        if (this.truck.status !== "waiting") return false
+        if (this.truckUsed() === 0) return false
+
+        this.truck.pendingMoney = this.cargoValue()
+        for (const key in this.truck.cargo) {
+            this.truck.cargo[key as ProductType] = 0
+        }
+        this.truck.status = "away"
+        this.truck.timeLeft = TRIP_TIME
+        return true
+    }
+
+    private updateTruck(dt: number) {
+        if (this.truck.status !== "away") return
+
+        this.truck.timeLeft -= dt
+        if (this.truck.timeLeft <= 0) {
+            this.money += this.truck.pendingMoney
+            this.truck.pendingMoney = 0
+            this.truck.timeLeft = 0
+            this.truck.status = "waiting"
+        }
+    }
+
+    // ********** Animals *************
     canBuyChicken() {
         const cfg = ANIMALS.chicken
         return this.money >= cfg.price && this.count("chicken") < cfg.max
@@ -97,6 +172,7 @@ export class Engine {
         })
     }
 
+    // ********** Animal behavior ************
     private pickTarget(e: Entity, radius = 90) {
         const g = this.ground
         const s = this.spriteSize
@@ -140,14 +216,16 @@ export class Engine {
 
     update(dt: number) {
         this.time += dt
-        const g = this.ground
-        const s = this.spriteSize
 
-        const minX = g.x
-        const maxX = g.x + g.w - s
+        this.updateTruck(dt)
+        // const g = this.ground
+        // const s = this.spriteSize
 
-        const minY = g.y
-        const maxY = g.y + g.h - s
+        // const minX = g.x
+        // const maxX = g.x + g.w - s
+
+        // const minY = g.y
+        // const maxY = g.y + g.h - s
 
         for (const e of [...this.entities]) {
 
@@ -179,9 +257,9 @@ export class Engine {
 
     collect(id: number) {
         const e = this.entities.find(x => x.id === id)
-        if(!e || e.type !== "egg") return false
-        
-        if(!this.canStore("egg")) return false
+        if (!e || e.type !== "egg") return false
+
+        if (!this.canStore("egg")) return false
 
         this.warehouse.egg += 1
         this.remove(id)

@@ -10,7 +10,8 @@ export function useGameLoop() {
         entities: [] as Entity[],
         money: engine.money,
         warehouse: { ...engine.warehouse },
-        used: 0
+        used: 0,
+        truck: { ...engine.truck, cargo: { ...engine.truck.cargo } }
     })
 
     useEffect(() => {
@@ -31,7 +32,8 @@ export function useGameLoop() {
                 entities: engine.entities.map(e => ({ ...e })),
                 money: engine.money,
                 warehouse: { ...engine.warehouse },
-                used: engine.warehouseUsed()
+                used: engine.warehouseUsed(),
+                truck: { ...engine.truck, cargo: { ...engine.truck.cargo } }
             })
 
             raf = requestAnimationFrame(loop)

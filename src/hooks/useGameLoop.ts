@@ -1,5 +1,5 @@
 import { Engine } from "@/engine/Engine";
-import { Entity } from "@/engine/types";
+import { Entity, Floater } from "@/engine/types";
 import { useEffect, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 
@@ -11,7 +11,8 @@ export function useGameLoop() {
         money: engine.money,
         warehouse: { ...engine.warehouse },
         used: 0,
-        truck: { ...engine.truck, cargo: { ...engine.truck.cargo } }
+        truck: { ...engine.truck, cargo: { ...engine.truck.cargo } },
+        floaters: [] as Floater[]
     })
 
     useEffect(() => {
@@ -33,7 +34,8 @@ export function useGameLoop() {
                 money: engine.money,
                 warehouse: { ...engine.warehouse },
                 used: engine.warehouseUsed(),
-                truck: { ...engine.truck, cargo: { ...engine.truck.cargo } }
+                truck: { ...engine.truck, cargo: { ...engine.truck.cargo } },
+                floaters: engine.floaters.map(f => ({...f}))
             })
 
             raf = requestAnimationFrame(loop)

@@ -27,3 +27,11 @@ export type Truck = {
     pendingMoney: number
     capacity: number
 }
+
+export type Floater = {
+    id: number
+    text: string
+    x: number
+    y: number
+    age: number
+}

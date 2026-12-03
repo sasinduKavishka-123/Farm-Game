@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import * as NavigationBar from "expo-navigation-bar"
 import { Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { StatusBar } from "expo-status-bar"
-import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY } from '@/engine/config'
+import { ANIMALS, FLOTER_TIME, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
 import * as Haptics from "expo-haptics"
 
 const BOB_SPEED = 10
@@ -33,8 +33,26 @@ function getDropOffset(age: number) {
     return -Math.pow(1 - t, 2) * DROP_HEIGHT
 }
 
+// *********** Helpers **************
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+function getTruckX(progress: number, parkedX: number, offX: number) {
+    if (progress < 0.15) {
+        const t = progress / 0.15
+        return lerp(parkedX, offX, t * t)       // ease in
+    }
+
+    if (progress < 0.85) return offX
+
+    const t = (progress - 0.85) / 0.15
+    return lerp(offX, parkedX, 1 - (1 - t) * (1 - t))   // ease out
+}
+
+
+
 export default function GameScreen() {
-    const { engine, entities, money, ground, warehouse, used, truck } = useGameLoop()
+    const { engine, entities, money, ground, warehouse, used, truck, floaters } = useGameLoop()
 
     const chickenCount = entities.filter(e => e.type === 'chicken').length
     const canBuy = money >= ANIMALS.chicken.price && chickenCount < ANIMALS.chicken.max
@@ -52,6 +70,13 @@ export default function GameScreen() {
 
     const canSend = truck.status === "waiting" && cargoUsed > 0
 
+    const progress = truck.status === "away" ? (1 - truck.timeLeft / TRIP_TIME) : 0
+    const parkedX = ground.x + ground.w + 12
+    const offX = engine.width + 40
+    const truckX = getTruckX(progress, parkedX, offX)
+    const truckY = ground.y + ground.h - 40
+    const leaving = progress < 0.5
+
     const handleSend = () => {
         if (engine.sendTruck()) {
             setPanelOpen(false)
@@ -63,6 +88,11 @@ export default function GameScreen() {
         if (ok) {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)
         }
+    }
+
+    const closePanel = () => {
+        engine.unloadAll()
+        setPanelOpen(false)
     }
 
     useEffect(() => {
@@ -164,9 +194,14 @@ export default function GameScreen() {
             >
                 <Text style={{ fontSize: 28 }}>🚚</Text>
                 {truck.status === "away" ? (
-                    <Text style={{ fontSize: 12 }}>
-                        away {Math.ceil(truck.timeLeft)}s . 💵 {truck.pendingMoney}
-                    </Text>
+                    <>
+                        <Text style={{ fontSize: 12 }}>
+                            away {Math.ceil(truck.timeLeft)}s . 💵 {truck.pendingMoney}
+                        </Text>
+                        <View style={{ width: 90, height: 5, backgroundColor: "#ddd", borderRadius: 3, marginTop: 4 }}>
+                            <View style={{ width: `${progress * 100}%`, height: 5, backgroundColor: "#4caf50", borderRadius: 3 }} />
+                        </View>
+                    </>
                 ) : (
                     <Text style={{ fontSize: 12 }}>
                         {cargoUsed > 0 ? `loaded ${cargoUsed}/${truck.capacity}` : "ready"}
@@ -174,11 +209,27 @@ export default function GameScreen() {
                 )}
             </Pressable>
 
+            <View pointerEvents="none" style={{ position: "absolute", left: truckX, top: truckY }}>
+                <Text style={{ fontSize: 40, transform: [{ scaleX: leaving && truck.status === "away" ? -1 : 1 }] }}>
+                    🚚
+                </Text>
+            </View>
+
+            {floaters.map(f => {
+                const t = f.age / FLOTER_TIME;
+                return (
+                    <View key={f.id} pointerEvents="none" style={{ position: "absolute", left: f.x, top: f.y - t * 40 }}>
+                        <Text style={{ fontSize: 22, fontWeight: "bold", color: "#2e7d32", opacity: 1 - t * t }}>
+                            {f.text}
+                        </Text>
+                    </View>
+                );
+            })}
 
             {/* ************* Cargo Panel ************** */}
             {panelOpen && truck.status === "waiting" && (
                 <Pressable
-                    onPress={() => setPanelOpen(false)}
+                    onPress={closePanel}
                     style={{
                         position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
                         backgroundColor: "rgba(0,0,0,0.45)",
@@ -242,10 +293,7 @@ export default function GameScreen() {
                         </View>
 
                         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                            <Pressable
-                                onPress={() => setPanelOpen(false)}
-                                style={{ padding: 10 }}
-                            >
+                            <Pressable onPress={closePanel} style={{ padding: 10 }} >
                                 <Text style={{ fontSize: 14 }}>Close</Text>
                             </Pressable>
 
@@ -259,7 +307,7 @@ export default function GameScreen() {
                                 }}
                             >
                                 <Text style={{ fontSize: 14, color: "white", fontWeight: "bold" }}>
-                                    Send · 💵 { cargoValue }
+                                    Send · 💵 {cargoValue}
                                 </Text>
                             </Pressable>
                         </View>

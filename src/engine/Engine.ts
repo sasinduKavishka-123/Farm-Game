@@ -1,7 +1,7 @@
 
 import { use } from "react";
-import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME } from "./config";
-import { Entity, Truck } from "./types";
+import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME } from "./config";
+import { Entity, Floater, Truck } from "./types";
 
 export class Engine {
     entities: Entity[] = []
@@ -23,6 +23,8 @@ export class Engine {
         pendingMoney: 0,
         capacity: TRUCK_CAPACITY
     }
+
+    floaters: Floater[] = []
 
     // ********** set screen resolutuion *************
     setScreen(width: number, height: number) {
@@ -113,6 +115,15 @@ export class Engine {
         return true
     }
 
+    unloadAll(){
+        if (this.truck.status !== "waiting") return false
+        for (const key in this.truck.cargo){
+            const type = key as ProductType
+            this.warehouse[type] += this.truck.cargo[type]
+            this.truck.cargo[type] = 0
+        }
+    }
+
     sendTruck(): boolean {
         if (this.truck.status !== "waiting") return false
         if (this.truckUsed() === 0) return false
@@ -131,11 +142,17 @@ export class Engine {
 
         this.truck.timeLeft -= dt
         if (this.truck.timeLeft <= 0) {
+            this.addFloater(`+${this.truck.pendingMoney}`, this.width-100, 60)
             this.money += this.truck.pendingMoney
             this.truck.pendingMoney = 0
             this.truck.timeLeft = 0
             this.truck.status = "waiting"
         }
+    }
+
+    // ************* floters *****************
+    addFloater(text: string, x: number, y: number) {
+        this.floaters.push({ id: this.nextId++, text, x, y, age: 0 })
     }
 
     // ********** Animals *************
@@ -218,14 +235,9 @@ export class Engine {
         this.time += dt
 
         this.updateTruck(dt)
-        // const g = this.ground
-        // const s = this.spriteSize
 
-        // const minX = g.x
-        // const maxX = g.x + g.w - s
-
-        // const minY = g.y
-        // const maxY = g.y + g.h - s
+        for(const f of this.floaters) f.age += dt
+        this.floaters = this.floaters.filter(f => f.age < FLOTER_TIME)
 
         for (const e of [...this.entities]) {
 
@@ -262,6 +274,7 @@ export class Engine {
         if (!this.canStore("egg")) return false
 
         this.warehouse.egg += 1
+        this.addFloater("+1 🥚", e.x, e.y)
         this.remove(id)
         return true
     }

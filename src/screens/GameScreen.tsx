@@ -36,19 +36,13 @@ function getDropOffset(age: number) {
 // *********** Helpers **************
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const STRIP_W = 120
+const STRIP_TRUCK_W = 28
 
-function getTruckX(progress: number, parkedX: number, offX: number) {
-    if (progress < 0.15) {
-        const t = progress / 0.15
-        return lerp(parkedX, offX, t * t)       // ease in
-    }
-
-    if (progress < 0.85) return offX
-
-    const t = (progress - 0.85) / 0.15
-    return lerp(offX, parkedX, 1 - (1 - t) * (1 - t))   // ease out
+function getStripPos(progress: number) {
+    // 0 = farm ,  1 =city
+    return progress < 0.5 ? (progress * 2) : (1 - progress) * 2
 }
-
 
 
 export default function GameScreen() {
@@ -71,11 +65,8 @@ export default function GameScreen() {
     const canSend = truck.status === "waiting" && cargoUsed > 0
 
     const progress = truck.status === "away" ? (1 - truck.timeLeft / TRIP_TIME) : 0
-    const parkedX = ground.x + ground.w + 12
-    const offX = engine.width + 40
-    const truckX = getTruckX(progress, parkedX, offX)
-    const truckY = ground.y + ground.h - 40
-    const leaving = progress < 0.5
+    const goingToCity = progress < 0.5
+    const stripPos = getStripPos(progress)
 
     const handleSend = () => {
         if (engine.sendTruck()) {
@@ -104,17 +95,7 @@ export default function GameScreen() {
 
             <StatusBar hidden />
 
-            <View style={{
-                position: "absolute", top: 12, alignSelf: "center",
-                backgroundColor: "#fff8e1", borderRadius: 10,
-                paddingHorizontal: 12, paddingVertical: 3, alignItems: "center"
-            }}>
-                <Text style={{ fontSize: 18 }}>🏠</Text>
-                <Text style={{ fontSize: 14 }}>
-                    {used}/{WAREHOUSE_CAPACITY}
-                </Text>
-            </View>
-
+            {/* ********* ground *********** */}
             <View
                 style={{
                     position: "absolute",
@@ -170,49 +151,87 @@ export default function GameScreen() {
                     }}
                 >
                     <Text style={{ fontSize: 24 }}>{ANIMALS.chicken.emoji}</Text>
-                    <Text style={{ fontSize: 12 }}>🪙 {ANIMALS.chicken.price}</Text>
+                    <Text style={{ fontSize: 12 }}>💵 {ANIMALS.chicken.price}</Text>
                     <Text style={{ fontSize: 10 }}>{chickenCount}/{ANIMALS.chicken.max}</Text>
                 </Pressable>
             </View>
 
+            {/* ************ Money and Drive Animation ************ */}
             <View style={{
-                position: "absolute", top: 16, right: 16, backgroundColor: "#fff8e1",
-                borderRadius: 10, paddingHorizontal: 12, paddingVertical: 6
+                position: "absolute", top: 12, right: 12, flexDirection: "row",
+                alignItems: "center", gap: 8
             }}
             >
-                <Text style={{ fontSize: 20 }}> 💰 {money} </Text>
+                <View
+                    style={{
+                        backgroundColor: "#fff8e1", borderRadius: 10,
+                        paddingHorizontal: 18, paddingVertical: 6,
+                    }}>
+                    <Text style={{ fontSize: 20 }}>💰 {money}</Text>
+                </View>
+
+                <View
+                    style={{
+                        width: STRIP_W + 56, height: 44, backgroundColor: "#fff8e1",
+                        borderRadius: 10, paddingHorizontal: 4, justifyContent: "center"
+                    }}
+                >
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                        <Text style={{ fontSize: 20 }}>🏡</Text>
+
+                        <View style={{ width: STRIP_W, height: 28, justifyContent: "flex-end" }}>
+                            <View style={{ height: 3, backgroundColor: "#bdbdbd", borderRadius: 2 }} />
+                            {truck.status === "away" && (
+                                <Text style={{
+                                    position: "absolute", left: stripPos * (STRIP_W - STRIP_TRUCK_W),
+                                    fontSize: 22, transform: [{ scaleX: goingToCity ? -1 : 1 }]
+                                }}>
+                                    🚚
+                                </Text>
+                            )}
+                        </View>
+
+                        <Text style={{ fontSize: 20 }}>🏢</Text>
+                    </View>
+
+                    <Text style={{ fontSize: 10, textAlign: "center" }}>
+                        {truck.status === "away"
+                            ? `away ${Math.ceil(truck.timeLeft)}s | 💵 ${truck.pendingMoney}`
+                            : "truck ready"}
+                    </Text>
+                </View>
             </View>
 
-            {/* ************* Truck ************** */}
-            <Pressable
-                disabled={truck.status === "away"}
-                onPress={() => setPanelOpen(true)}
+            <View
+                pointerEvents="box-none"
                 style={{
-                    position: "absolute", top: 70, right: 12, backgroundColor: "#fff8e1",
-                    borderRadius: 10, paddingHorizontal: 12, paddingVertical: 6, alignItems: "center"
+                    position: "absolute", bottom: 6, left: 0, right: 0,
+                    flexDirection: "row", justifyContent: "center", alignItems: "flex-end", gap: 20
                 }}
             >
-                <Text style={{ fontSize: 28 }}>🚚</Text>
-                {truck.status === "away" ? (
-                    <>
-                        <Text style={{ fontSize: 12 }}>
-                            away {Math.ceil(truck.timeLeft)}s . 💵 {truck.pendingMoney}
-                        </Text>
-                        <View style={{ width: 90, height: 5, backgroundColor: "#ddd", borderRadius: 3, marginTop: 4 }}>
-                            <View style={{ width: `${progress * 100}%`, height: 5, backgroundColor: "#4caf50", borderRadius: 3 }} />
-                        </View>
-                    </>
-                ) : (
-                    <Text style={{ fontSize: 12 }}>
-                        {cargoUsed > 0 ? `loaded ${cargoUsed}/${truck.capacity}` : "ready"}
-                    </Text>
-                )}
-            </Pressable>
+                <View style={{ width: 50, alignItems: "center" }} pointerEvents="none">
+                    {truck.status === "waiting" && <Text style={{ fontSize: 36 }}>🚚</Text>}
+                </View>
 
-            <View pointerEvents="none" style={{ position: "absolute", left: truckX, top: truckY }}>
-                <Text style={{ fontSize: 40, transform: [{ scaleX: leaving && truck.status === "away" ? -1 : 1 }] }}>
-                    🚚
-                </Text>
+                <Pressable
+                    onPress={() => setPanelOpen(true)}
+                    style={{
+                        alignItems: "center", backgroundColor: "#a1887f", borderRadius: 10,
+                        borderWidth: 3, borderColor: "#5d4037", paddingHorizontal: 16, paddingVertical: 4
+                    }}
+                >
+                    <Text style={{ fontSize: 34 }}>🏠</Text>
+                    <Text
+                        style={{
+                            fontSize: 12, fontWeight: "bold",
+                            color: used >= WAREHOUSE_CAPACITY ? "#ffcdd2" : "white"
+                        }}
+                    >
+                        {used}/{WAREHOUSE_CAPACITY}
+                    </Text>
+                </Pressable>
+
+                <View style={{ width: 50}} pointerEvents="none"></View>
             </View>
 
             {floaters.map(f => {
@@ -227,7 +246,7 @@ export default function GameScreen() {
             })}
 
             {/* ************* Cargo Panel ************** */}
-            {panelOpen && truck.status === "waiting" && (
+            {panelOpen && (
                 <Pressable
                     onPress={closePanel}
                     style={{
@@ -245,6 +264,12 @@ export default function GameScreen() {
                         }}
                     >
                         <Text style={{ fontSize: 16, fontWeight: "bold" }}>🚚 Load the truck</Text>
+
+                        {truck.status === "away" && (
+                            <Text style={{ fontSize: 12, color: "#c62828" }}>
+                                Truck is away, back in {Math.ceil(truck.timeLeft)}s
+                            </Text>
+                        )}
 
                         {/* ---------- warehouse ------- */}
                         <View>

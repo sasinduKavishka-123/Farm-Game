@@ -34,10 +34,10 @@ export class Engine {
         this.height = height
 
         const w = width * 0.5
-        const h = height * 0.65
+        const h = height * 0.62
         this.ground = {
-            x: (width - w) / 2 + 16,
-            y: (height - h) / 2 + 22,
+            x: (width - w) / 2 + 22,
+            y: (height - h) / 2 - 8,
             w,
             h
         }

@@ -46,12 +46,13 @@ function getStripPos(progress: number) {
 
 
 export default function GameScreen() {
-    const { engine, entities, money, ground, warehouse, used, truck, floaters } = useGameLoop()
+    const [menuOpen, setMenuOpen] = useState(false)
+    const [panelOpen, setPanelOpen] = useState(false)
+
+    const { engine, entities, money, ground, warehouse, used, truck, floaters } = useGameLoop(menuOpen )
 
     const chickenCount = entities.filter(e => e.type === 'chicken').length
     const canBuy = money >= ANIMALS.chicken.price && chickenCount < ANIMALS.chicken.max
-
-    const [panelOpen, setPanelOpen] = useState(false)
 
     const productTypes = Object.keys(PRODUCTS) as ProductType[]
 
@@ -67,6 +68,16 @@ export default function GameScreen() {
     const progress = truck.status === "away" ? (1 - truck.timeLeft / TRIP_TIME) : 0
     const goingToCity = progress < 0.5
     const stripPos = getStripPos(progress)
+
+    const handleReset = ()=>{
+        engine.reset()
+        setPanelOpen(false)
+        setMenuOpen(false)
+    }
+
+    const handleQuit = ()=>{
+        setMenuOpen(false)
+    }
 
     const handleSend = () => {
         if (engine.sendTruck()) {
@@ -196,7 +207,7 @@ export default function GameScreen() {
 
                     <Text style={{ fontSize: 10, textAlign: "center" }}>
                         {truck.status === "away"
-                            ? `away ${Math.ceil(truck.timeLeft)}s | 💵 ${truck.pendingMoney}`
+                            ? `away ${Math.ceil(truck.timeLeft)}s | 🪙 ${truck.pendingMoney}`
                             : "truck ready"}
                     </Text>
                 </View>
@@ -209,8 +220,8 @@ export default function GameScreen() {
                     flexDirection: "row", justifyContent: "center", alignItems: "flex-end", gap: 20
                 }}
             >
-                <View style={{ width: 50, alignItems: "center" }} pointerEvents="none">
-                    {truck.status === "waiting" && <Text style={{ fontSize: 36 }}>🚚</Text>}
+                <View style={{ width: 70, alignItems: "center" }} pointerEvents="none">
+                    {truck.status === "waiting" && <Text style={{ fontSize: 56 }}>🚚</Text>}
                 </View>
 
                 <Pressable
@@ -231,7 +242,7 @@ export default function GameScreen() {
                     </Text>
                 </Pressable>
 
-                <View style={{ width: 50}} pointerEvents="none"></View>
+                <View style={{ width: 70}} pointerEvents="none"></View>
             </View>
 
             {floaters.map(f => {
@@ -244,6 +255,21 @@ export default function GameScreen() {
                     </View>
                 );
             })}
+
+            
+            {/* ******** Menu button ********* */}
+            <Pressable
+                onPress={()=> setMenuOpen(true)}
+                style={{
+                    position: "absolute", bottom: 12, left: 12,
+                    backgroundColor: "#3f7fd8", borderRadius: 12,
+                    borderWidth: 2, borderColor: "#1e4f9c",
+                    paddingHorizontal: 18, paddingVertical: 8
+                }}
+            >
+                <Text style={{color:"#fff", fontWeight: "bold", fontSize: 14}}>Menu</Text>
+            </Pressable>
+
 
             {/* ************* Cargo Panel ************** */}
             {panelOpen && (
@@ -326,19 +352,62 @@ export default function GameScreen() {
                                 disabled={!canSend}
                                 onPress={handleSend}
                                 style={{
-                                    opacity: canSend ? 1 : 0.4,
+                                    opacity: canSend ? 1 : 0.4, alignItems: "center",
                                     backgroundColor: "#4caf50", borderRadius: 10,
                                     paddingHorizontal: 16, paddingVertical: 10,
                                 }}
                             >
                                 <Text style={{ fontSize: 14, color: "white", fontWeight: "bold" }}>
-                                    Send · 💵 {cargoValue}
+                                    Send 🪙 {cargoValue}
                                 </Text>
                             </Pressable>
                         </View>
 
                     </Pressable>
                 </Pressable>
+            )}
+
+
+            {/* ****************** Menu Panel ********************* */}
+            {menuOpen && (
+                <View
+                    style={{
+                        position: "absolute", top: 0, bottom: 0, left: 0, right: 0,
+                        backgroundColor: "rgba(0,0,0,0.55)", alignItems:"center",
+                        justifyContent: "center", zIndex: 20, elevation: 20
+                    }}
+                >
+                    <View 
+                        style={{
+                            width: 240, backgroundColor: "#fff8e1", borderRadius: 14,
+                            padding: 16, gap: 10, alignItems: "stretch"
+                        }}
+                    >
+                        <Text style={{fontSize: 18, fontWeight: "bold", textAlign: "center"}}> Paused </Text>
+
+                        <Pressable
+                            onPress={()=>{ setMenuOpen(false)}}
+                            style={{ backgroundColor: "#4caf50", borderRadius: 10, padding: 10, alignItems: "center" }}
+                        >
+                            <Text style={{color: "#fff", fontWeight: "bold"}}>Resume</Text>
+                        </Pressable>
+
+                        <Pressable
+                            onPress={handleReset}
+                            style={{ backgroundColor: "#ffb300", borderRadius: 10, padding: 10, alignItems: "center" }}
+                        >
+                            <Text style={{color: "#fff", fontWeight: "bold"}}>Restart</Text>
+                        </Pressable>
+
+                        <Pressable
+                            onPress={handleQuit}
+                            style={{ backgroundColor: "#e57373", borderRadius: 10, padding: 10, alignItems: "center" }}
+                        >
+                            <Text style={{color: "#fff", fontWeight: "bold"}}>Quit</Text>
+                        </Pressable>
+
+                    </View>
+                </View>
             )}
 
         </View>

@@ -1,6 +1,6 @@
 
 import { use } from "react";
-import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME } from "./config";
+import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME, START_MONEY } from "./config";
 import { Entity, Floater, Truck } from "./types";
 
 export class Engine {
@@ -142,7 +142,7 @@ export class Engine {
 
         this.truck.timeLeft -= dt
         if (this.truck.timeLeft <= 0) {
-            this.addFloater(`+${this.truck.pendingMoney}`, this.width-100, 60)
+            this.addFloater(`+${this.truck.pendingMoney}`, this.width/2 + 150, 60)
             this.money += this.truck.pendingMoney
             this.truck.pendingMoney = 0
             this.truck.timeLeft = 0
@@ -283,4 +283,20 @@ export class Engine {
         this.entities = this.entities.filter(e => e.id !== id)
     }
 
+    // ********* restart level **************
+    reset(){
+        this.entities = []
+        this.floaters = []
+        this.money = START_MONEY
+        this.time = 0
+        this.nextId = 1
+        this.warehouse = {egg: 0}
+        this.truck = {
+            status: "waiting",
+            cargo: {egg: 0},
+            timeLeft: 0,
+            pendingMoney: 0,
+            capacity: TRUCK_CAPACITY
+        }
+    }
 }

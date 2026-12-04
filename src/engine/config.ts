@@ -11,5 +11,7 @@ export type ProductType = keyof typeof PRODUCTS
 
 export const WAREHOUSE_CAPACITY = 20
 export const TRUCK_CAPACITY = 10
-export const TRIP_TIME = 15
+export const TRIP_TIME = 5
 export const FLOTER_TIME = 1.2
+
+export const START_MONEY = 100

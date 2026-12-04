@@ -3,7 +3,7 @@ import { Entity, Floater } from "@/engine/types";
 import { useEffect, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 
-export function useGameLoop() {
+export function useGameLoop(paused: boolean) {
     const { width, height } = useWindowDimensions()
     const engine = useRef(new Engine()).current
     const [snapshot, setSnapshot] = useState({
@@ -14,6 +14,9 @@ export function useGameLoop() {
         truck: { ...engine.truck, cargo: { ...engine.truck.cargo } },
         floaters: [] as Floater[]
     })
+
+    const pausedRef = useRef(paused)
+    pausedRef.current = paused
 
     useEffect(() => {
         engine.setScreen(width, height)
@@ -28,20 +31,21 @@ export function useGameLoop() {
             const dt = Math.min((now - last) / 1000, 0.05)
             last = now
 
-            engine.update(dt)
-            setSnapshot({
-                entities: engine.entities.map(e => ({ ...e })),
-                money: engine.money,
-                warehouse: { ...engine.warehouse },
-                used: engine.warehouseUsed(),
-                truck: { ...engine.truck, cargo: { ...engine.truck.cargo } },
-                floaters: engine.floaters.map(f => ({...f}))
-            })
+            if (!pausedRef.current) {
+                engine.update(dt)
+                setSnapshot({
+                    entities: engine.entities.map(e => ({ ...e })),
+                    money: engine.money,
+                    warehouse: { ...engine.warehouse },
+                    used: engine.warehouseUsed(),
+                    truck: { ...engine.truck, cargo: { ...engine.truck.cargo } },
+                    floaters: engine.floaters.map(f => ({ ...f }))
+                })
+            }
 
             raf = requestAnimationFrame(loop)
         }
 
-        // engine.addChicken();
         raf = requestAnimationFrame(loop)
         return () => cancelAnimationFrame(raf)
     }, [engine])

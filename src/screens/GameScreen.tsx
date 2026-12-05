@@ -41,8 +41,8 @@ const STRIP_TRUCK_W = 28
 
 const formatTime = (seconds: number) => {
     const s = Math.floor(seconds)
-    const m = Math.floor(s/60)
-    return `${String(m).padStart(2, "0")}:${String(s%60).padStart(2, "0")}`
+    const m = Math.floor(s / 60)
+    return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
 }
 
 function getStripPos(progress: number) {
@@ -54,11 +54,12 @@ function getStripPos(progress: number) {
 export default function GameScreen() {
     const [menuOpen, setMenuOpen] = useState(false)
     const [panelOpen, setPanelOpen] = useState(false)
+    const [showBaner, setShowBanner] = useState(false)
 
     const {
         engine, entities, money, ground, warehouse, used, truck, floaters,
         goals, levelTime, levelCompleted, targetTime
-    } = useGameLoop(menuOpen || panelOpen)
+    } = useGameLoop(menuOpen || panelOpen || showBaner)
 
     const chickenCount = entities.filter(e => e.type === 'chicken').length
     const canBuy = money >= ANIMALS.chicken.price && chickenCount < ANIMALS.chicken.max
@@ -78,10 +79,13 @@ export default function GameScreen() {
     const goingToCity = progress < 0.5
     const stripPos = getStripPos(progress)
 
+    const stars = levelTime <= targetTime ? 2 : 1
+
     const handleReset = () => {
         engine.reset()
         setPanelOpen(false)
         setMenuOpen(false)
+        setShowBanner(false)
     }
 
     const handleQuit = () => {
@@ -109,6 +113,15 @@ export default function GameScreen() {
     useEffect(() => {
         NavigationBar.setVisibilityAsync("hidden")
     }, [])
+
+    useEffect(() => {
+        if (!levelCompleted) {
+            setShowBanner(false)
+            return
+        }
+        const t = setTimeout(() => setShowBanner(true), 800)
+        return () => clearTimeout(t)
+    }, [levelCompleted])
 
     return (
         <View style={{ flex: 1, backgroundColor: '#4e8f3a' }}>
@@ -268,33 +281,33 @@ export default function GameScreen() {
             })}
 
             {/* ***************** goals ************** */}
-            <View 
+            <View
                 pointerEvents='none'
                 style={{
-                    position: "absolute", bottom: 12, right:12, backgroundColor:"#6d4c41", borderRadius: 12,
+                    position: "absolute", bottom: 12, right: 12, backgroundColor: "#6d4c41", borderRadius: 12,
                     borderWidth: 2, borderColor: "#3e2723", padding: 8, gap: 6, minWidth: 150
                 }}
             >
-                {goals.map((g, i)=>(
+                {goals.map((g, i) => (
                     <View
                         key={i}
                         style={{
-                            flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: g.done? "#c8e6c9" : "#fff8e1",
+                            flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: g.done ? "#c8e6c9" : "#fff8e1",
                             borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4
                         }}
                     >
-                        <Text style={{fontSize: 20}}>{GOAL_INFO[g.type].emoji}</Text>
-                        <Text style={{fontSize: 14, fontWeight: "bold", flex: 1}}>
+                        <Text style={{ fontSize: 20 }}>{GOAL_INFO[g.type].emoji}</Text>
+                        <Text style={{ fontSize: 14, fontWeight: "bold", flex: 1 }}>
                             {g.current} / {g.amount}
                         </Text>
                         {g.done && <Text style={{ fontSize: 16, color: "#2e7d32" }}>✅</Text>}
                     </View>
                 ))}
 
-                <View style={{flexDirection: "row", alignItems:"center", justifyContent: "center", gap:6}}>
-                    <Text style={{fontSize: 16}}>⏱️</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                    <Text style={{ fontSize: 16 }}>⏱️</Text>
                     <Text
-                        style={{fontSize: 14, fontWeight: "bold", color:levelTime > targetTime ? "#ff8a80" : "white"}}    
+                        style={{ fontSize: 14, fontWeight: "bold", color: levelTime > targetTime ? "#ff8a80" : "white" }}
                     >
                         {formatTime(levelTime)}
                     </Text>
@@ -452,6 +465,47 @@ export default function GameScreen() {
                             style={{ backgroundColor: "#e57373", borderRadius: 10, padding: 10, alignItems: "center" }}
                         >
                             <Text style={{ color: "#fff", fontWeight: "bold" }}>Quit</Text>
+                        </Pressable>
+
+                    </View>
+                </View>
+            )}
+
+            {/* ************** End Panel ***************** */}
+            {showBaner && (
+                <View
+                    style={{
+                        position: "absolute", left: 0, right: 0, top: 0, bottom: 0,
+                        backgroundColor: "rgba(0,0,0,0.5)",
+                        alignItems: "center", justifyContent: "center",
+                        zIndex: 25, elevation: 25
+                    }}
+                >
+                    <View
+                        style={{
+                            width: 280, backgroundColor: "#fff8e1", borderRadius: 16,
+                            borderWidth: 3, borderColor: "#ffb300",
+                            padding: 18, gap: 8, alignItems: "center",
+                        }}
+                    >
+                        <Text style={{ fontSize: 22, fontWeight: "bold" }}>levelCompleted</Text>
+
+                        <Text style={{ fontSize: 30 }}>
+                            {"⭐".repeat(stars)}{"☆".repeat(2 - stars)}
+                        </Text>
+
+                        <Text style={{ fontSize: 14 }}>
+                            Time {formatTime(levelTime)} / {formatTime(targetTime)}
+                        </Text>
+
+                        <Pressable
+                            onPress={handleReset}
+                            style={{
+                                marginTop: 6, backgroundColor: "#4caf50", borderRadius: 10,
+                                paddingHorizontal: 20, paddingVertical: 10,
+                            }}
+                        >
+                            <Text style={{ color: "white", fontWeight: "bold" }}>Play again</Text>
                         </Pressable>
 
                     </View>

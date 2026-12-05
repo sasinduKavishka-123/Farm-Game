@@ -1,4 +1,4 @@
-import { ProductType } from "./config";
+import { GoalType, ProductType } from "./config";
 
 export type Entity = {
     id: number;
@@ -35,3 +35,11 @@ export type Floater = {
     y: number
     age: number
 }
+
+export type GoalState = {
+    type: GoalType
+    amount: number
+    done: boolean
+}
+
+export type GoalView = GoalState & { current: number }

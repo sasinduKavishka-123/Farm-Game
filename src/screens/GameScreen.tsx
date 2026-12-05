@@ -49,7 +49,10 @@ export default function GameScreen() {
     const [menuOpen, setMenuOpen] = useState(false)
     const [panelOpen, setPanelOpen] = useState(false)
 
-    const { engine, entities, money, ground, warehouse, used, truck, floaters } = useGameLoop(menuOpen )
+    const {
+        engine, entities, money, ground, warehouse, used, truck, floaters,
+        goals, levelTime, levelCompleted, targetTime
+    } = useGameLoop(menuOpen || panelOpen)
 
     const chickenCount = entities.filter(e => e.type === 'chicken').length
     const canBuy = money >= ANIMALS.chicken.price && chickenCount < ANIMALS.chicken.max
@@ -69,13 +72,13 @@ export default function GameScreen() {
     const goingToCity = progress < 0.5
     const stripPos = getStripPos(progress)
 
-    const handleReset = ()=>{
+    const handleReset = () => {
         engine.reset()
         setPanelOpen(false)
         setMenuOpen(false)
     }
 
-    const handleQuit = ()=>{
+    const handleQuit = () => {
         setMenuOpen(false)
     }
 
@@ -242,7 +245,7 @@ export default function GameScreen() {
                     </Text>
                 </Pressable>
 
-                <View style={{ width: 70}} pointerEvents="none"></View>
+                <View style={{ width: 70 }} pointerEvents="none"></View>
             </View>
 
             {floaters.map(f => {
@@ -256,10 +259,10 @@ export default function GameScreen() {
                 );
             })}
 
-            
+
             {/* ******** Menu button ********* */}
             <Pressable
-                onPress={()=> setMenuOpen(true)}
+                onPress={() => setMenuOpen(true)}
                 style={{
                     position: "absolute", bottom: 12, left: 12,
                     backgroundColor: "#3f7fd8", borderRadius: 12,
@@ -267,7 +270,7 @@ export default function GameScreen() {
                     paddingHorizontal: 18, paddingVertical: 8
                 }}
             >
-                <Text style={{color:"#fff", fontWeight: "bold", fontSize: 14}}>Menu</Text>
+                <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 14 }}>Menu</Text>
             </Pressable>
 
 
@@ -373,42 +376,47 @@ export default function GameScreen() {
                 <View
                     style={{
                         position: "absolute", top: 0, bottom: 0, left: 0, right: 0,
-                        backgroundColor: "rgba(0,0,0,0.55)", alignItems:"center",
+                        backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center",
                         justifyContent: "center", zIndex: 20, elevation: 20
                     }}
                 >
-                    <View 
+                    <View
                         style={{
                             width: 240, backgroundColor: "#fff8e1", borderRadius: 14,
                             padding: 16, gap: 10, alignItems: "stretch"
                         }}
                     >
-                        <Text style={{fontSize: 18, fontWeight: "bold", textAlign: "center"}}> Paused </Text>
+                        <Text style={{ fontSize: 18, fontWeight: "bold", textAlign: "center" }}> Paused </Text>
 
                         <Pressable
-                            onPress={()=>{ setMenuOpen(false)}}
+                            onPress={() => { setMenuOpen(false) }}
                             style={{ backgroundColor: "#4caf50", borderRadius: 10, padding: 10, alignItems: "center" }}
                         >
-                            <Text style={{color: "#fff", fontWeight: "bold"}}>Resume</Text>
+                            <Text style={{ color: "#fff", fontWeight: "bold" }}>Resume</Text>
                         </Pressable>
 
                         <Pressable
                             onPress={handleReset}
                             style={{ backgroundColor: "#ffb300", borderRadius: 10, padding: 10, alignItems: "center" }}
                         >
-                            <Text style={{color: "#fff", fontWeight: "bold"}}>Restart</Text>
+                            <Text style={{ color: "#fff", fontWeight: "bold" }}>Restart</Text>
                         </Pressable>
 
                         <Pressable
                             onPress={handleQuit}
                             style={{ backgroundColor: "#e57373", borderRadius: 10, padding: 10, alignItems: "center" }}
                         >
-                            <Text style={{color: "#fff", fontWeight: "bold"}}>Quit</Text>
+                            <Text style={{ color: "#fff", fontWeight: "bold" }}>Quit</Text>
                         </Pressable>
 
                     </View>
                 </View>
             )}
+
+            <Text style={{ position: "absolute", bottom: 60, right: 12, fontSize: 11 }}>
+                {goals.map(g => `${g.type} ${g.current}/${g.amount}${g.done ? " ✓" : ""}`).join(" | ")}
+                {" | "}{levelTime.toFixed(0)}s / {targetTime}s {levelCompleted ? "COMPLETE" : ""}
+            </Text>
 
         </View>
     )

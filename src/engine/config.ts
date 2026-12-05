@@ -4,7 +4,7 @@ export const ANIMALS = {
 } as const
 
 export const PRODUCTS = {
-    egg: {value: 10, size: 1, emoji: "🥚"}
+    egg: { value: 10, size: 1, emoji: "🥚" }
 } as const
 
 export type ProductType = keyof typeof PRODUCTS
@@ -15,3 +15,29 @@ export const TRIP_TIME = 5
 export const FLOTER_TIME = 1.2
 
 export const START_MONEY = 100
+
+export type GoalType = "eggs" | "chickens" | "money"
+export type GoalDef = { type: GoalType; amount: number }
+
+export type LevelDef = {
+    id: number
+    goals: GoalDef[]
+    targetTime: number
+}
+
+export const GOAL_INFO: Record<GoalType, { emoji: string }> = {
+    eggs: { emoji: "🥚" },
+    chickens: { emoji: "🐔" },
+    money: { emoji: "💵" }
+}
+
+export const LEVELS: LevelDef[] = [
+    {
+        id: 1,
+        goals: [
+            { type: "eggs", amount: 10 },
+            { type: "money", amount: 200 }
+        ],
+        targetTime: 180     // *********** seconds
+    }
+]

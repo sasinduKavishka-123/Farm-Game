@@ -1,5 +1,5 @@
 import { Engine } from "@/engine/Engine";
-import { Entity, Floater } from "@/engine/types";
+import { Entity, Floater, GoalView } from "@/engine/types";
 import { useEffect, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 
@@ -12,7 +12,11 @@ export function useGameLoop(paused: boolean) {
         warehouse: { ...engine.warehouse },
         used: 0,
         truck: { ...engine.truck, cargo: { ...engine.truck.cargo } },
-        floaters: [] as Floater[]
+        floaters: [] as Floater[],
+        goals: [] as GoalView[],
+        levelTime: 0,
+        levelCompleted: false,
+        targetTime: engine.targetTime
     })
 
     const pausedRef = useRef(paused)
@@ -33,15 +37,23 @@ export function useGameLoop(paused: boolean) {
 
             if (!pausedRef.current) {
                 engine.update(dt)
-                setSnapshot({
-                    entities: engine.entities.map(e => ({ ...e })),
-                    money: engine.money,
-                    warehouse: { ...engine.warehouse },
-                    used: engine.warehouseUsed(),
-                    truck: { ...engine.truck, cargo: { ...engine.truck.cargo } },
-                    floaters: engine.floaters.map(f => ({ ...f }))
-                })
             }
+
+            setSnapshot({
+                entities: engine.entities.map(e => ({ ...e })),
+                money: engine.money,
+                warehouse: { ...engine.warehouse },
+                used: engine.warehouseUsed(),
+                truck: { ...engine.truck, cargo: { ...engine.truck.cargo } },
+                floaters: engine.floaters.map(f => ({ ...f })),
+                goals: engine.goals.map(g=>({
+                    ...g,
+                    current: g.done ? g.amount: Math.min(engine.goalCurrent(g.type), g.amount)
+                })),
+                levelTime: engine.levelTime,
+                levelCompleted: engine.levelComplete,
+                targetTime: engine.targetTime
+            })
 
             raf = requestAnimationFrame(loop)
         }

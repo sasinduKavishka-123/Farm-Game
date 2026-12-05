@@ -1,7 +1,7 @@
 
 import { use } from "react";
-import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME, START_MONEY } from "./config";
-import { Entity, Floater, Truck } from "./types";
+import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME, START_MONEY, LEVELS, GoalType } from "./config";
+import { Entity, Floater, GoalState, Truck } from "./types";
 
 export class Engine {
     entities: Entity[] = []
@@ -25,6 +25,46 @@ export class Engine {
     }
 
     floaters: Floater[] = []
+
+    levelIndex = 0
+    eggsCollected = 0
+    levelTime = 0
+    levelComplete = false
+    goals: GoalState[] = this.buildGoals()
+
+    get targetTime() {
+        return LEVELS[this.levelIndex].targetTime
+    }
+
+    private buildGoals(): GoalState[] {
+        return LEVELS[this.levelIndex].goals.map(g => ({
+            type: g.type,
+            amount: g.amount,
+            done: false
+        }))
+    }
+
+    goalCurrent(type: GoalType): number {
+        switch (type) {
+            case "eggs": return this.eggsCollected
+            case "money": return this.money
+            case "chickens": return this.count("chicken")
+        }
+    }
+
+    private checkGoals() {
+        if (this.levelComplete) return
+
+        for (const g of this.goals) {
+            if (!g.done && this.goalCurrent(g.type) >= g.amount) {
+                g.done = true
+            }
+        }
+
+        if (this.goals.every(g => g.done)) {
+            this.levelComplete = true
+        }
+    }
 
     // ********** set screen resolutuion *************
     setScreen(width: number, height: number) {
@@ -115,9 +155,9 @@ export class Engine {
         return true
     }
 
-    unloadAll(){
+    unloadAll() {
         if (this.truck.status !== "waiting") return false
-        for (const key in this.truck.cargo){
+        for (const key in this.truck.cargo) {
             const type = key as ProductType
             this.warehouse[type] += this.truck.cargo[type]
             this.truck.cargo[type] = 0
@@ -142,7 +182,7 @@ export class Engine {
 
         this.truck.timeLeft -= dt
         if (this.truck.timeLeft <= 0) {
-            this.addFloater(`+${this.truck.pendingMoney}`, this.width/2 + 150, 60)
+            this.addFloater(`+${this.truck.pendingMoney}`, this.width / 2 + 150, 60)
             this.money += this.truck.pendingMoney
             this.truck.pendingMoney = 0
             this.truck.timeLeft = 0
@@ -234,9 +274,11 @@ export class Engine {
     update(dt: number) {
         this.time += dt
 
+        if (!this.levelComplete) this.levelTime += dt
+
         this.updateTruck(dt)
 
-        for(const f of this.floaters) f.age += dt
+        for (const f of this.floaters) f.age += dt
         this.floaters = this.floaters.filter(f => f.age < FLOTER_TIME)
 
         for (const e of [...this.entities]) {
@@ -265,6 +307,8 @@ export class Engine {
                 if (e.timer <= 0) this.remove(e.id)
             }
         }
+
+        this.checkGoals()
     }
 
     collect(id: number) {
@@ -274,6 +318,7 @@ export class Engine {
         if (!this.canStore("egg")) return false
 
         this.warehouse.egg += 1
+        this.eggsCollected += 1
         this.addFloater("+1 🥚", e.x, e.y)
         this.remove(id)
         return true
@@ -284,19 +329,24 @@ export class Engine {
     }
 
     // ********* restart level **************
-    reset(){
+    reset() {
         this.entities = []
         this.floaters = []
         this.money = START_MONEY
         this.time = 0
         this.nextId = 1
-        this.warehouse = {egg: 0}
+        this.warehouse = { egg: 0 }
         this.truck = {
             status: "waiting",
-            cargo: {egg: 0},
+            cargo: { egg: 0 },
             timeLeft: 0,
             pendingMoney: 0,
             capacity: TRUCK_CAPACITY
         }
+
+        this.eggsCollected = 0
+        this.levelTime = 0
+        this.levelComplete = false
+        this.goals = this.buildGoals()
     }
 }

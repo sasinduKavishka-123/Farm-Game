@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import * as NavigationBar from "expo-navigation-bar"
 import { Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { StatusBar } from "expo-status-bar"
-import { ANIMALS, FLOTER_TIME, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
+import { ANIMALS, FLOTER_TIME, GOAL_INFO, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
 import * as Haptics from "expo-haptics"
 
 const BOB_SPEED = 10
@@ -38,6 +38,12 @@ function getDropOffset(age: number) {
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const STRIP_W = 120
 const STRIP_TRUCK_W = 28
+
+const formatTime = (seconds: number) => {
+    const s = Math.floor(seconds)
+    const m = Math.floor(s/60)
+    return `${String(m).padStart(2, "0")}:${String(s%60).padStart(2, "0")}`
+}
 
 function getStripPos(progress: number) {
     // 0 = farm ,  1 =city
@@ -216,6 +222,7 @@ export default function GameScreen() {
                 </View>
             </View>
 
+            {/* ******** Warehouse and Truck **************** */}
             <View
                 pointerEvents="box-none"
                 style={{
@@ -248,6 +255,7 @@ export default function GameScreen() {
                 <View style={{ width: 70 }} pointerEvents="none"></View>
             </View>
 
+            {/* *********** floaters ************* */}
             {floaters.map(f => {
                 const t = f.age / FLOTER_TIME;
                 return (
@@ -259,6 +267,43 @@ export default function GameScreen() {
                 );
             })}
 
+            {/* ***************** goals ************** */}
+            <View 
+                pointerEvents='none'
+                style={{
+                    position: "absolute", bottom: 12, right:12, backgroundColor:"#6d4c41", borderRadius: 12,
+                    borderWidth: 2, borderColor: "#3e2723", padding: 8, gap: 6, minWidth: 150
+                }}
+            >
+                {goals.map((g, i)=>(
+                    <View
+                        key={i}
+                        style={{
+                            flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: g.done? "#c8e6c9" : "#fff8e1",
+                            borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4
+                        }}
+                    >
+                        <Text style={{fontSize: 20}}>{GOAL_INFO[g.type].emoji}</Text>
+                        <Text style={{fontSize: 14, fontWeight: "bold", flex: 1}}>
+                            {g.current} / {g.amount}
+                        </Text>
+                        {g.done && <Text style={{ fontSize: 16, color: "#2e7d32" }}>✅</Text>}
+                    </View>
+                ))}
+
+                <View style={{flexDirection: "row", alignItems:"center", justifyContent: "center", gap:6}}>
+                    <Text style={{fontSize: 16}}>⏱️</Text>
+                    <Text
+                        style={{fontSize: 14, fontWeight: "bold", color:levelTime > targetTime ? "#ff8a80" : "white"}}    
+                    >
+                        {formatTime(levelTime)}
+                    </Text>
+                    <Text style={{ fontSize: 12, color: "#ffe082" }}>
+                        / {formatTime(targetTime)}
+                    </Text>
+                </View>
+
+            </View>
 
             {/* ******** Menu button ********* */}
             <Pressable
@@ -412,11 +457,6 @@ export default function GameScreen() {
                     </View>
                 </View>
             )}
-
-            <Text style={{ position: "absolute", bottom: 60, right: 12, fontSize: 11 }}>
-                {goals.map(g => `${g.type} ${g.current}/${g.amount}${g.done ? " ✓" : ""}`).join(" | ")}
-                {" | "}{levelTime.toFixed(0)}s / {targetTime}s {levelCompleted ? "COMPLETE" : ""}
-            </Text>
 
         </View>
     )

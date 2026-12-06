@@ -35,9 +35,9 @@ export const LEVELS: LevelDef[] = [
     {
         id: 1,
         goals: [
-            { type: "eggs", amount: 5 }
+            { type: "eggs", amount: 1 }
         ],
-        targetTime: 60     // *********** seconds
+        targetTime: 15     // *********** seconds
     },
     {
         id: 2,

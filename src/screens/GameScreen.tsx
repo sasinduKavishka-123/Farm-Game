@@ -1,11 +1,13 @@
+import { ANIMALS, FLOTER_TIME, GOAL_INFO, LEVELS, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
 import { Entity } from '@/engine/types'
 import { useGameLoop } from '@/hooks/useGameLoop'
-import React, { useEffect, useState } from 'react'
-import * as NavigationBar from "expo-navigation-bar"
-import { Pressable, Text, useWindowDimensions, View } from 'react-native'
-import { StatusBar } from "expo-status-bar"
-import { ANIMALS, FLOTER_TIME, GOAL_INFO, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
+import { useProgress } from '@/save/ProgressContext'
 import * as Haptics from "expo-haptics"
+import * as NavigationBar from "expo-navigation-bar"
+import { useRouter } from 'expo-router'
+import { StatusBar } from "expo-status-bar"
+import { useEffect, useState } from 'react'
+import { Pressable, Text, View } from 'react-native'
 
 const BOB_SPEED = 10
 const BOB_HEIGHT = 4
@@ -62,6 +64,12 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
         goals, levelTime, levelCompleted, targetTime
     } = useGameLoop(menuOpen || panelOpen || showBaner, levelIndex)
 
+    const router = useRouter()
+    const { completeLevel } = useProgress()
+
+    const level = LEVELS[levelIndex]
+    const nextLevel = LEVELS[levelIndex + 1]
+
     const chickenCount = entities.filter(e => e.type === 'chicken').length
     const canBuy = money >= ANIMALS.chicken.price && chickenCount < ANIMALS.chicken.max
 
@@ -91,6 +99,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
     const handleQuit = () => {
         setMenuOpen(false)
+        goToLevelSelect()
     }
 
     const handleSend = () => {
@@ -111,14 +120,21 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
         setPanelOpen(false)
     }
 
-    useEffect(() => {
-        NavigationBar.setVisibilityAsync("hidden")
-    }, [])
+    const goToLevelSelect = () => {
+        router.dismissTo("/")
+    }
+
+    const goToNextLevel = () => {
+        if (nextLevel) router.replace(`/play/${nextLevel.id}`)
+    }
 
     useEffect(() => {
         if (!levelCompleted) {
             setShowBanner(false)
             return
+        }
+        else {
+            completeLevel(level.id, stars)
         }
         const t = setTimeout(() => setShowBanner(true), 800)
         return () => clearTimeout(t)
@@ -499,15 +515,30 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             Time {formatTime(levelTime)} / {formatTime(targetTime)}
                         </Text>
 
-                        <Pressable
-                            onPress={handleReset}
-                            style={{
-                                marginTop: 6, backgroundColor: "#4caf50", borderRadius: 10,
-                                paddingHorizontal: 20, paddingVertical: 10,
-                            }}
-                        >
-                            <Text style={{ color: "white", fontWeight: "bold" }}>Play again</Text>
-                        </Pressable>
+                        <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
+                            <Pressable
+                                onPress={goToLevelSelect}
+                                style={{ backgroundColor: "#e57373", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 }}
+                            >
+                                <Text style={{ color: "#fff", fontWeight: "bold" }}>Levels</Text>
+                            </Pressable>
+
+                            <Pressable
+                                onPress={handleReset}
+                                style={{ backgroundColor: "#ffb300", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 }}
+                            >
+                                <Text style={{ color: "#fff", fontWeight: "bold" }}>Play Again</Text>
+                            </Pressable>
+
+                            {nextLevel && (
+                                <Pressable
+                                    onPress={goToNextLevel}
+                                    style={{ backgroundColor: "#4caf50", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 }}
+                                >
+                                    <Text style={{ color: "#fff", fontWeight: "bold" }}>Next</Text>
+                                </Pressable>
+                            )}
+                        </View>
 
                     </View>
                 </View>

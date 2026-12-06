@@ -2,6 +2,7 @@ import { LEVELS } from '@/engine/config'
 import { getStars, isUnlocked } from '@/save/progress'
 import { useProgress } from '@/save/ProgressContext'
 import { useRouter } from 'expo-router'
+import { StatusBar } from 'expo-status-bar'
 import { Pressable, Text, View } from 'react-native'
 
 export default function LevelSelectScreen() {
@@ -13,6 +14,9 @@ export default function LevelSelectScreen() {
             flex: 1, backgroundColor: "#4e8f3a", alignItems: "center",
             justifyContent: "center", gap: 16
         }}>
+            
+            <StatusBar hidden />
+
             <Text style={{ fontSize: 26, fontWeight: "bold", color: "#fff" }}>
                 Select Level
             </Text>

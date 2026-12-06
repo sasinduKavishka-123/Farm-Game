@@ -1,3 +1,4 @@
+import "../global.css"
 import ProgressProvider from '@/save/ProgressContext'
 import { Stack } from 'expo-router'
 

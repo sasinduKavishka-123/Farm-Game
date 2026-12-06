@@ -3,9 +3,10 @@ import { Entity, Floater, GoalView } from "@/engine/types";
 import { useEffect, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 
-export function useGameLoop(paused: boolean) {
+export function useGameLoop(paused: boolean, levelIndex = 0) {
+
     const { width, height } = useWindowDimensions()
-    const engine = useRef(new Engine()).current
+    const engine = useRef(new Engine(levelIndex)).current
     const [snapshot, setSnapshot] = useState({
         entities: [] as Entity[],
         money: engine.money,
@@ -46,9 +47,9 @@ export function useGameLoop(paused: boolean) {
                 used: engine.warehouseUsed(),
                 truck: { ...engine.truck, cargo: { ...engine.truck.cargo } },
                 floaters: engine.floaters.map(f => ({ ...f })),
-                goals: engine.goals.map(g=>({
+                goals: engine.goals.map(g => ({
                     ...g,
-                    current: g.done ? g.amount: Math.min(engine.goalCurrent(g.type), g.amount)
+                    current: g.done ? g.amount : Math.min(engine.goalCurrent(g.type), g.amount)
                 })),
                 levelTime: engine.levelTime,
                 levelCompleted: engine.levelComplete,

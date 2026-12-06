@@ -26,11 +26,16 @@ export class Engine {
 
     floaters: Floater[] = []
 
-    levelIndex = 0
+    levelIndex: number = 0
     eggsCollected = 0
     levelTime = 0
     levelComplete = false
-    goals: GoalState[] = this.buildGoals()
+    goals: GoalState[] = []
+
+    constructor(levelIndex = 0) {
+        this.levelIndex = levelIndex
+        this.goals = this.buildGoals()
+    }
 
     get targetTime() {
         return LEVELS[this.levelIndex].targetTime

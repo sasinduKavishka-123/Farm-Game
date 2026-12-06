@@ -43,3 +43,9 @@ export type GoalState = {
 }
 
 export type GoalView = GoalState & { current: number }
+
+
+export type SaveData = {
+    version: number
+    stars: Record<number, number>   // level id , stars
+}

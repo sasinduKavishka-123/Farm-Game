@@ -51,7 +51,8 @@ function getStripPos(progress: number) {
 }
 
 
-export default function GameScreen() {
+export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) {
+
     const [menuOpen, setMenuOpen] = useState(false)
     const [panelOpen, setPanelOpen] = useState(false)
     const [showBaner, setShowBanner] = useState(false)
@@ -59,7 +60,7 @@ export default function GameScreen() {
     const {
         engine, entities, money, ground, warehouse, used, truck, floaters,
         goals, levelTime, levelCompleted, targetTime
-    } = useGameLoop(menuOpen || panelOpen || showBaner)
+    } = useGameLoop(menuOpen || panelOpen || showBaner, levelIndex)
 
     const chickenCount = entities.filter(e => e.type === 'chicken').length
     const canBuy = money >= ANIMALS.chicken.price && chickenCount < ANIMALS.chicken.max

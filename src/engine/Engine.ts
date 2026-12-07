@@ -5,7 +5,7 @@ import { Entity, Floater, GoalState, Truck } from "./types";
 
 export class Engine {
     entities: Entity[] = []
-    money = 1000
+    money = START_MONEY
     time = 0
     private nextId = 1
     width = 0

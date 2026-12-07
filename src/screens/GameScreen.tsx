@@ -1,3 +1,4 @@
+import { EntityLayer } from '@/components/EntityLayer'
 import { ANIMALS, AnimalType, FLOTER_TIME, GOAL_INFO, isAnimal, LEVELS, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
 import { Entity } from '@/engine/types'
 import { useGameLoop } from '@/hooks/useGameLoop'
@@ -5,38 +6,13 @@ import { useProgress } from '@/save/ProgressContext'
 import * as Haptics from "expo-haptics"
 import * as NavigationBar from "expo-navigation-bar"
 import { useRouter } from 'expo-router'
+import { subscribe } from 'expo-router/build/link/linking.js'
 import { StatusBar } from "expo-status-bar"
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
-const BOB_SPEED = 10
-const BOB_HEIGHT = 4
-
-const POP_TIME = 0.5
-const DROP_HEIGHT = 150
-
-// ********** Animal movement BOB ********************
-function getBob(e: Entity, time: number) {
-    if (!isAnimal(e.type) || e.state !== "walking") return 0
-
-    return -Math.abs(Math.sin(time * BOB_SPEED + (e.bobPhase ?? 0))) * BOB_HEIGHT
-}
-
-// *********** entity popup ********************
-function getPopScale(age: number) {
-    const t = Math.min(age / POP_TIME, 1)
-    const c1 = 2.1
-    const c3 = c1 + 1
-    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
-}
-
-function getDropOffset(age: number) {
-    const t = Math.min(age / POP_TIME, 1)
-    return -Math.pow(1 - t, 2) * DROP_HEIGHT
-}
 
 // *********** Helpers **************
-
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const STRIP_W = 120
 const STRIP_TRUCK_W = 28
@@ -60,8 +36,8 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     const [showBaner, setShowBanner] = useState(false)
 
     const {
-        engine, entities, money, ground, warehouse, used, truck, floaters,
-        goals, levelTime, levelCompleted, targetTime
+        engine, money, ground, warehouse, used, truck, goals,
+        levelTime, levelCompleted, targetTime, counts, subscribe
     } = useGameLoop(menuOpen || panelOpen || showBaner, levelIndex)
 
     const router = useRouter()
@@ -70,7 +46,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     const level = LEVELS[levelIndex]
 
     const animalTypes = Object.keys(ANIMALS) as AnimalType[]
-    const countOf = (type: AnimalType) => entities.filter(e => e.type === type).length
+    const countOf = (type: AnimalType) => counts[type]
     const canBuyType = (type: AnimalType) => money >= ANIMALS[type].price && countOf(type) < ANIMALS[type].max
 
     const productTypes = Object.keys(PRODUCTS) as ProductType[]
@@ -89,6 +65,10 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     const stripPos = getStripPos(progress)
 
     const stars = levelTime <= targetTime ? 2 : 1
+
+    const handleCollect = useCallback((id: number, type: Entity["type"]) => {
+        const ok = engine.collect(id)
+    }, [engine])
 
     const handleReset = () => {
         engine.reset()
@@ -148,35 +128,6 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                     borderRadius: 12
                 }}
             />
-
-            {/* ******** entities **********  */}
-            {entities.map(e => {
-                const age = e.age ?? 99
-                const popping = age < POP_TIME
-                const scale = popping ? getPopScale(age) : 1
-                const drop = popping && isAnimal(e.type) ? getDropOffset(age) : 0
-
-                return (
-                    <Pressable
-                        key={e.id}
-                        onPress={() => engine.collect(e.id)}
-                        style={{
-                            position: "absolute", left: e.x,
-                            top: e.y + getBob(e, engine.time) + drop
-                        }}
-                    >
-                        <Text style={{
-                            fontSize: 32,
-                            transform: [
-                                { scale },
-                                { scaleX: e.facing === 1 ? -1 : 1 }
-                            ]
-                        }}>
-                            {isAnimal(e.type) ? ANIMALS[e.type].emoji : PRODUCTS[e.type].emoji}
-                        </Text>
-                    </Pressable>
-                )
-            })}
 
             {/* ******** Buy Animals ****** */}
             <View style={{ position: "absolute", top: 12, left: 12, flexDirection: "row", gap: 8 }}>
@@ -249,57 +200,58 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 </View>
             </View>
 
+            {/* Entities */}
+            <EntityLayer
+                engine={engine}
+                subscribe={subscribe}
+                onCollect={handleCollect}
+            />
+
+
             {/* ******** Warehouse and Truck **************** */}
             <View
                 pointerEvents="box-none"
                 style={{
-                    position: "absolute", bottom: 6, left: 0, right: 0,
-                    flexDirection: "row", justifyContent: "center", alignItems: "flex-end", gap: 20
+                    position: "absolute",
+                    left: Math.max(8, ground.x - 120),
+                    top: (ground.y + 35), width: 100, height: ground.h,
+                    justifyContent: "center",
+                    alignItems: "center", gap: 12,
                 }}
             >
-                <View style={{ width: 70, alignItems: "center" }} pointerEvents="none">
-                    {truck.status === "waiting" && <Text style={{ fontSize: 56 }}>🚚</Text>}
-                </View>
-
+                {/* warehouse (top) */}
                 <Pressable
                     onPress={() => setPanelOpen(true)}
                     style={{
-                        alignItems: "center", backgroundColor: "#a1887f", borderRadius: 10,
-                        borderWidth: 3, borderColor: "#5d4037", paddingHorizontal: 16, paddingVertical: 4
+                        alignItems: "center", backgroundColor: "#a1887f",
+                        borderRadius: 10, borderWidth: 3, borderColor: "#5d4037",
+                        paddingHorizontal: 16, paddingVertical: 4,
                     }}
                 >
-                    <Text style={{ fontSize: 34 }}>🏠</Text>
+                    <Text style={{ fontSize: 52 }}>🏠</Text>
                     <Text
                         style={{
                             fontSize: 12, fontWeight: "bold",
-                            color: used >= WAREHOUSE_CAPACITY ? "#ffcdd2" : "white"
+                            color: used >= WAREHOUSE_CAPACITY ? "#ffcdd2" : "white",
                         }}
                     >
                         {used}/{WAREHOUSE_CAPACITY}
                     </Text>
                 </Pressable>
 
-                <View style={{ width: 70 }} pointerEvents="none"></View>
+                {/* parked truck (below): fixed-size slot, empty while away */}
+                <View style={{ height: 64, justifyContent: "center" }} pointerEvents="none">
+                    {truck.status === "waiting" && <Text style={{ fontSize: 48 }}>🚚</Text>}
+                </View>
             </View>
 
-            {/* *********** floaters ************* */}
-            {floaters.map(f => {
-                const t = f.age / FLOTER_TIME;
-                return (
-                    <View key={f.id} pointerEvents="none" style={{ position: "absolute", left: f.x, top: f.y - t * 40 }}>
-                        <Text style={{ fontSize: 22, fontWeight: "bold", color: "#2e7d32", opacity: 1 - t * t }}>
-                            {f.text}
-                        </Text>
-                    </View>
-                );
-            })}
 
             {/* ***************** goals ************** */}
             <View
                 pointerEvents='none'
                 style={{
                     position: "absolute", bottom: 12, right: 12, backgroundColor: "#6d4c41", borderRadius: 12,
-                    borderWidth: 2, borderColor: "#3e2723", padding: 8, gap: 6, minWidth: 150
+                    borderWidth: 2, borderColor: "#3e2723", padding: 8, gap: 6, minWidth: 140
                 }}
             >
                 {goals.map((g, i) => (
@@ -311,22 +263,26 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                         }}
                     >
                         <Text style={{ fontSize: 20 }}>{GOAL_INFO[g.type].emoji}</Text>
-                        <Text style={{ fontSize: 14, fontWeight: "bold", flex: 1 }}>
-                            {g.current} / {g.amount}
-                        </Text>
-                        {g.done && <Text style={{ fontSize: 16, color: "#2e7d32" }}>✅</Text>}
+                        {g.done ?
+                            (<Text style={{ fontSize: 16, color: "#2e7d32" }}>✅</Text>)
+                            :
+                            (<Text style={{ fontSize: 14, fontWeight: "bold", flex: 1 }}>
+                                {g.current} / {g.amount}
+                            </Text>)
+                        }
                     </View>
                 ))}
 
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}>
                     <Text style={{ fontSize: 16 }}>⏱️</Text>
                     <Text
-                        style={{ fontSize: 14, fontWeight: "bold", color: levelTime > targetTime ? "#ff8a80" : "white" }}
+                        style={{ fontSize: 14, fontWeight: "bold", color: levelTime > targetTime ? "#ff8a80" : "#fff" }}
                     >
                         {formatTime(levelTime)}
                     </Text>
-                    <Text style={{ fontSize: 12, color: "#ffe082" }}>
-                        / {formatTime(targetTime)}
+                    <Text style={{ fontSize: 14, color: "#fff", fontWeight: "bold" }}>|</Text>
+                    <Text style={{ fontSize: 12, color: "#ffe082", }}>
+                        {formatTime(targetTime)}
                     </Text>
                 </View>
 

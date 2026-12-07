@@ -1,4 +1,4 @@
-import { ANIMALS, FLOTER_TIME, GOAL_INFO, LEVELS, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
+import { ANIMALS, AnimalType, FLOTER_TIME, GOAL_INFO, isAnimal, LEVELS, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
 import { Entity } from '@/engine/types'
 import { useGameLoop } from '@/hooks/useGameLoop'
 import { useProgress } from '@/save/ProgressContext'
@@ -17,7 +17,7 @@ const DROP_HEIGHT = 150
 
 // ********** Animal movement BOB ********************
 function getBob(e: Entity, time: number) {
-    if (e.type !== "chicken" || e.state !== "walking") return 0
+    if (!isAnimal(e.type) || e.state !== "walking") return 0
 
     return -Math.abs(Math.sin(time * BOB_SPEED + (e.bobPhase ?? 0))) * BOB_HEIGHT
 }
@@ -68,10 +68,10 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     const { completeLevel } = useProgress()
 
     const level = LEVELS[levelIndex]
-    const nextLevel = LEVELS[levelIndex + 1]
 
-    const chickenCount = entities.filter(e => e.type === 'chicken').length
-    const canBuy = money >= ANIMALS.chicken.price && chickenCount < ANIMALS.chicken.max
+    const animalTypes = Object.keys(ANIMALS) as AnimalType[]
+    const countOf = (type: AnimalType) => entities.filter(e => e.type === type).length
+    const canBuyType = (type: AnimalType) => money >= ANIMALS[type].price && countOf(type) < ANIMALS[type].max
 
     const productTypes = Object.keys(PRODUCTS) as ProductType[]
 
@@ -108,13 +108,6 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
         }
     }
 
-    const hanldeBuyChicken = () => {
-        const ok = engine.buyChicken()
-        if (ok) {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)
-        }
-    }
-
     const closePanel = () => {
         engine.unloadAll()
         setPanelOpen(false)
@@ -122,10 +115,6 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
     const goToLevelSelect = () => {
         router.dismissTo("/")
-    }
-
-    const goToNextLevel = () => {
-        if (nextLevel) router.replace(`/play/${nextLevel.id}`)
     }
 
     useEffect(() => {
@@ -165,7 +154,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 const age = e.age ?? 99
                 const popping = age < POP_TIME
                 const scale = popping ? getPopScale(age) : 1
-                const drop = popping && e.type === "chicken" ? getDropOffset(age) : 0
+                const drop = popping && isAnimal(e.type) ? getDropOffset(age) : 0
 
                 return (
                     <Pressable
@@ -183,7 +172,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                 { scaleX: e.facing === 1 ? -1 : 1 }
                             ]
                         }}>
-                            {e.type === "chicken" ? "🐔" : "🥚"}
+                            {isAnimal(e.type) ? ANIMALS[e.type].emoji : PRODUCTS[e.type].emoji}
                         </Text>
                     </Pressable>
                 )
@@ -191,19 +180,27 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
             {/* ******** Buy Animals ****** */}
             <View style={{ position: "absolute", top: 12, left: 12, flexDirection: "row", gap: 8 }}>
-                <Pressable
-                    disabled={!canBuy}
-                    onPress={hanldeBuyChicken}
-                    style={{
-                        opacity: canBuy ? 1 : 0.4, backgroundColor: "#fff8e1",
-                        borderRadius: 10, paddingHorizontal: 10,
-                        paddingVertical: 10, alignItems: "center"
-                    }}
-                >
-                    <Text style={{ fontSize: 24 }}>{ANIMALS.chicken.emoji}</Text>
-                    <Text style={{ fontSize: 12 }}>💵 {ANIMALS.chicken.price}</Text>
-                    <Text style={{ fontSize: 10 }}>{chickenCount}/{ANIMALS.chicken.max}</Text>
-                </Pressable>
+                {animalTypes.map(type => {
+                    const animal = ANIMALS[type]
+                    const canBuy = canBuyType(type)
+
+                    return (
+                        <Pressable
+                            key={type}
+                            disabled={!canBuy}
+                            onPress={() => engine.buyAnimal(type)}
+                            style={{
+                                opacity: canBuy ? 1 : 0.4, backgroundColor: "#fff8e1",
+                                borderRadius: 10, paddingHorizontal: 10,
+                                paddingVertical: 6, alignItems: "center", minWidth: 48
+                            }}
+                        >
+                            <Text style={{ fontSize: 20 }}>{animal.emoji}</Text>
+                            <Text style={{ fontSize: 12 }}>🪙 {animal.price}</Text>
+                            <Text style={{ fontSize: 10 }}>{countOf(type)}/{animal.max}</Text>
+                        </Pressable>
+                    )
+                })}
             </View>
 
             {/* ************ Money and Drive Animation ************ */}
@@ -529,15 +526,6 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             >
                                 <Text style={{ color: "#fff", fontWeight: "bold" }}>Play Again</Text>
                             </Pressable>
-
-                            {nextLevel && (
-                                <Pressable
-                                    onPress={goToNextLevel}
-                                    style={{ backgroundColor: "#4caf50", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 }}
-                                >
-                                    <Text style={{ color: "#fff", fontWeight: "bold" }}>Next</Text>
-                                </Pressable>
-                            )}
                         </View>
 
                     </View>

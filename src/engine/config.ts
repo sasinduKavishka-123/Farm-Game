@@ -1,22 +1,45 @@
-
-export const ANIMALS = {
-    chicken: { price: 50, max: 10, emoji: "🐔" }
-} as const
-
 export const PRODUCTS = {
-    egg: { value: 10, size: 1, emoji: "🥚" }
+    egg: { value: 10, size: 1, emoji: "🥚", spoilTime: 8 },
+    wool: { value: 100, size: 3, emoji: "🧶", spoilTime: 10 },
+    milk: { value: 500, size: 5, emoji: "🥛", spoilTime: 12 },
 } as const
 
 export type ProductType = keyof typeof PRODUCTS
+
+export const ANIMALS = {
+    chicken: {
+        price: 50, max: 10, emoji: "🐔", product: "egg" as ProductType,
+        productTime: 5, speedMin: 30, speedMax: 50, wanderRadius: 90
+    },
+    sheep: {
+        price: 200, max: 6, emoji: "🐑", product: "wool" as ProductType,
+        productTime: 10, speedMin: 25, speedMax: 40, wanderRadius: 80
+    },
+    cow: {
+        price: 500, max: 6, emoji: "🐄", product: "milk" as ProductType,
+        productTime: 15, speedMin: 20, speedMax: 40, wanderRadius: 70
+    }
+} as const
+
+export type AnimalType = keyof typeof ANIMALS
+
+export const isAnimal = (t: string): t is AnimalType => t in ANIMALS
+export const isProduct = (t: string): t is ProductType => t in PRODUCTS
+
+export function emptyStock(): Record<ProductType, number> {
+    const s = {} as Record<ProductType, number>
+    for (const k in PRODUCTS) s[k as ProductType] = 0
+    return s
+}
 
 export const WAREHOUSE_CAPACITY = 20
 export const TRUCK_CAPACITY = 10
 export const TRIP_TIME = 5
 export const FLOTER_TIME = 1.2
 
-export const START_MONEY = 100
+export const START_MONEY = 1000
 
-export type GoalType = "eggs" | "chickens" | "money"
+export type GoalType = "eggs" | "wool" | "milk" | "chickens" | "sheeps" | "cows" | "money"
 export type GoalDef = { type: GoalType; amount: number }
 
 export type LevelDef = {
@@ -27,8 +50,12 @@ export type LevelDef = {
 
 export const GOAL_INFO: Record<GoalType, { emoji: string }> = {
     eggs: { emoji: "🥚" },
+    wool: { emoji: "🧶" },
+    milk: { emoji: "🥛" },
     chickens: { emoji: "🐔" },
-    money: { emoji: "💵" }
+    sheeps: { emoji: "🐑" },
+    cows: { emoji: "🐄" },
+    money: { emoji: "🪙" }
 }
 
 export const LEVELS: LevelDef[] = [

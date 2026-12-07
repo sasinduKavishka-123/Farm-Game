@@ -1,13 +1,14 @@
-import { GoalType, ProductType } from "./config";
+import { AnimalType, GoalType, ProductType } from "./config";
 
 export type Entity = {
     id: number;
-    type: "chicken" | "egg";
+    type: AnimalType|ProductType;
     x: number;
     y: number;
     vx: number;
     vy: number;
     timer: number;      // time for product or spoil it
+
     // movement
     state?: "idel" | "walking";
     tx?: number;        // target pos x

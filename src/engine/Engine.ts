@@ -1,11 +1,11 @@
 
 import { use } from "react";
-import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME, START_MONEY, LEVELS, GoalType } from "./config";
+import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME, START_MONEY, LEVELS, GoalType, emptyStock, AnimalType, isAnimal, isProduct } from "./config";
 import { Entity, Floater, GoalState, Truck } from "./types";
 
 export class Engine {
     entities: Entity[] = []
-    money = 100
+    money = 1000
     time = 0
     private nextId = 1
     width = 0
@@ -13,12 +13,12 @@ export class Engine {
     spriteSize = 32 + 10
     ground = { x: 0, y: 0, w: 0, h: 0 }
 
-    warehouse: Record<ProductType, number> = { egg: 0 }
+    warehouse: Record<ProductType, number> = emptyStock()
     capacity = WAREHOUSE_CAPACITY
 
     truck: Truck = {
         status: "waiting",
-        cargo: { egg: 0 },
+        cargo: emptyStock(),
         timeLeft: 0,
         pendingMoney: 0,
         capacity: TRUCK_CAPACITY
@@ -27,7 +27,7 @@ export class Engine {
     floaters: Floater[] = []
 
     levelIndex: number = 0
-    eggsCollected = 0
+    collected: Record<ProductType, number> = emptyStock()
     levelTime = 0
     levelComplete = false
     goals: GoalState[] = []
@@ -51,9 +51,13 @@ export class Engine {
 
     goalCurrent(type: GoalType): number {
         switch (type) {
-            case "eggs": return this.eggsCollected
+            case "eggs": return this.collected.egg
+            case "wool": return this.collected.wool
+            case "milk": return this.collected.milk
             case "money": return this.money
             case "chickens": return this.count("chicken")
+            case "sheeps": return this.count("sheep")
+            case "cows": return this.count("cow")
         }
     }
 
@@ -201,33 +205,45 @@ export class Engine {
     }
 
     // ********** Animals *************
-    canBuyChicken() {
-        const cfg = ANIMALS.chicken
-        return this.money >= cfg.price && this.count("chicken") < cfg.max
+    // canBuyChicken() {
+    //     const cfg = ANIMALS.chicken
+    //     return this.money >= cfg.price && this.count("chicken") < cfg.max
+    // }
+    canByAnimal(type: AnimalType) {
+        const animal = ANIMALS[type]
+        return this.money >= animal.price && this.count(type) < animal.max
     }
 
-    buyChicken(): boolean {
-        if (!this.canBuyChicken()) return false
-        this.money -= ANIMALS.chicken.price
-        this.addChicken()
+    // buyChicken(): boolean {
+    //     if (!this.canBuyChicken()) return false
+    //     this.money -= ANIMALS.chicken.price
+    //     this.addChicken()
+    //     return true
+    // }
+    buyAnimal(type: AnimalType): boolean {
+        if (!this.canByAnimal(type)) return false
+        this.money -= ANIMALS[type].price
+        const x = this.ground.x + this.ground.w / 2
+        this.addAnimal(type, x, this.ground.y)
         return true
     }
 
-    addChicken() {
+    addAnimal(type: AnimalType, x?: number, y?: number) {
         const g = this.ground
         const s = this.spriteSize
+        const animal = ANIMALS[type]
 
         this.entities.push({
             id: this.nextId++,
-            type: "chicken",
-            x: g.x + Math.random() * (g.w - s),
-            y: g.y + Math.random() * (g.h - s),
+            type,
+            x: x ?? g.x + Math.random() * (g.w - s),
+            y: y ?? g.y + Math.random() * (g.h - s),
             vx: 0,
             vy: 0,
-            timer: 5,
+            timer: animal.productTime,
             state: "idel",
             wait: Math.random() * 2,
-            speed: 30 + Math.random() * 20,
+            speed: animal.speedMin + Math.random() * (animal.speedMax - animal.speedMin),
             facing: 1,
             bobPhase: Math.random() * Math.PI * 2,
             age: 0
@@ -249,7 +265,7 @@ export class Engine {
         if (e.state === "idel") {
             e.wait = (e.wait ?? 0) - dt
             if (e.wait <= 0) {
-                this.pickTarget(e)
+                this.pickTarget(e, isAnimal(e.type) ? ANIMALS[e.type].wanderRadius : 90)
                 e.state = "walking"
             }
             return
@@ -290,24 +306,26 @@ export class Engine {
 
             e.age = (e.age ?? 0) + dt
 
-            if (e.type === "chicken") {
+            if (isAnimal(e.type)) {
                 this.wander(e, dt)
                 e.timer -= dt
 
                 if (e.timer <= 0) {
-                    e.timer = 5
+                    const animal = ANIMALS[e.type]
+                    e.timer = animal.productTime
                     this.entities.push({
                         id: this.nextId++,
-                        type: "egg",
+                        type: animal.product,
                         x: e.x,
                         y: e.y,
                         vx: 0,
                         vy: 0,
-                        timer: 8       // spoil time
+                        timer: PRODUCTS[animal.product].spoilTime,
+                        age: 0
                     })
                 }
             }
-            else if (e.type === "egg") {
+            else if (isProduct(e.type)) {
                 e.timer -= dt
                 if (e.timer <= 0) this.remove(e.id)
             }
@@ -316,15 +334,16 @@ export class Engine {
         this.checkGoals()
     }
 
-    collect(id: number) {
+    collect(id: number): boolean {
         const e = this.entities.find(x => x.id === id)
-        if (!e || e.type !== "egg") return false
+        if (!e || !isProduct(e.type)) return false
 
-        if (!this.canStore("egg")) return false
+        const type = e.type
+        if (!this.canStore(type)) return false
 
-        this.warehouse.egg += 1
-        this.eggsCollected += 1
-        this.addFloater("+1 🥚", e.x, e.y)
+        this.warehouse[type] += 1
+        this.collected[type] += 1
+        this.addFloater(`+1 ${PRODUCTS[type].emoji}`, e.x, e.y)
         this.remove(id)
         return true
     }
@@ -340,16 +359,16 @@ export class Engine {
         this.money = START_MONEY
         this.time = 0
         this.nextId = 1
-        this.warehouse = { egg: 0 }
+        this.warehouse = emptyStock()
         this.truck = {
             status: "waiting",
-            cargo: { egg: 0 },
+            cargo: emptyStock(),
             timeLeft: 0,
             pendingMoney: 0,
             capacity: TRUCK_CAPACITY
         }
 
-        this.eggsCollected = 0
+        this.collected = emptyStock()
         this.levelTime = 0
         this.levelComplete = false
         this.goals = this.buildGoals()

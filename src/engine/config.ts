@@ -38,8 +38,9 @@ export const FACTORIES = {
         input: "egg" as ProductType,
         output: "bread" as ProductType,
         processTime: 10,
-        price: 300,
-        batch: [1, 3, 5]
+        price: 150,
+        batch: [1, 3, 5],
+        upgradeCost: [200, 400]
     },
     tailor: {
         name: "Tailor Shop",
@@ -48,7 +49,8 @@ export const FACTORIES = {
         output: "tshirt" as ProductType,
         processTime: 14,
         price: 500,
-        batch: [1, 3, 5]
+        batch: [1, 3, 5],
+        upgradeCost: [900, 1200]
     },
     cheese: {
         name: "Cheese Factory",
@@ -56,8 +58,9 @@ export const FACTORIES = {
         input: "milk" as ProductType,
         output: "cheese" as ProductType,
         processTime: 18,
-        price: 700,
-        batch: [1, 3, 5]
+        price: 1500,
+        batch: [1, 3, 5],
+        upgradeCost: [2000, 2500]
     }
 }
 
@@ -65,13 +68,22 @@ export type FactoryType = keyof typeof FACTORIES
 
 export const FACTORY_ORDER: FactoryType[] = ["bakery", "tailor", "cheese"]
 
-export const FACTORY_W = 70
+export const FACTORY_W = 76
 export const FACTORY_H = 64
-export const FACTORY_GAP = 10
+export const FACTORY_GAP = 30
 export const OUTPUT_SPREAD = 26
+export const UPGRADE_H = 18;
+export const UPGRADE_GAP = 4;
+export const FACTORY_TOTAL_H = FACTORY_H + UPGRADE_GAP + UPGRADE_H;
 
 export const batchSize = (type: FactoryType, level: number) =>
     FACTORIES[type].batch[Math.min(Math.max(level, 1), MAX_FACTORY_LEVEL) - 1]
+
+export const nextUpgradeCost = (type: FactoryType, level: number): number | null =>
+    level >= MAX_FACTORY_LEVEL ? null : FACTORIES[type].upgradeCost[level - 1]
+
+export const nextBatchSize = (type: FactoryType, level: number): number | null =>
+    level >= MAX_FACTORY_LEVEL ? null : batchSize(type, level + 1)
 
 export const isAnimal = (t: string): t is AnimalType => t in ANIMALS
 export const isProduct = (t: string): t is ProductType => t in PRODUCTS
@@ -124,11 +136,11 @@ export const LEVELS: LevelDef[] = [
             { type: "eggs", amount: 2 }
         ],
         targetTime: 15,     // *********** seconds,
-        startMoney:5000,
-        startAnimals:{
+        startMoney: 5000,
+        startAnimals: {
             cow: 2
         },
-        factories:["bakery", "tailor","cheese"]
+        factories: ["bakery", "tailor", "cheese"]
     },
     {
         id: 2,

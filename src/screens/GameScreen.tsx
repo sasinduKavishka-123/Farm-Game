@@ -1,19 +1,15 @@
 import { EntityLayer } from '@/components/EntityLayer'
-import { ANIMALS, AnimalType, FACTORIES, FACTORY_H, FACTORY_W, FLOTER_TIME, GOAL_INFO, isAnimal, LEVELS, MAX_FACTORY_LEVEL, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
+import { ANIMALS, AnimalType, FACTORIES, FACTORY_H, FACTORY_TOTAL_H, FACTORY_W, FLOTER_TIME, GOAL_INFO, isAnimal, LEVELS, MAX_FACTORY_LEVEL, nextBatchSize, nextUpgradeCost, PRODUCTS, ProductType, TRIP_TIME, UPGRADE_GAP, UPGRADE_H, WAREHOUSE_CAPACITY } from '@/engine/config'
 import { Entity } from '@/engine/types'
 import { useGameLoop } from '@/hooks/useGameLoop'
 import { useProgress } from '@/save/ProgressContext'
-import * as Haptics from "expo-haptics"
-import * as NavigationBar from "expo-navigation-bar"
 import { useRouter } from 'expo-router'
-import { subscribe } from 'expo-router/build/link/linking.js'
 import { StatusBar } from "expo-status-bar"
 import { useCallback, useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 
 // *********** Helpers **************
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const STRIP_W = 120
 const STRIP_TRUCK_W = 28
 
@@ -205,42 +201,73 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
             {/* ******** Factories *****************  */}
             {factories.map(f => {
-                const cfg = FACTORIES[f.type]
-                const rect = engine.factoryRect(f.type)
-                const progress = f.processing ? 1 - f.timeLeft / cfg.processTime : 0
-                const canAfford = money >= cfg.price
+                const cfg = FACTORIES[f.type];
+                const rect = engine.factoryRect(f.type);
+                const progress = f.processing ? 1 - f.timeLeft / cfg.processTime : 0;
+                const canAfford = money >= cfg.price;
+
+                const upCost = nextUpgradeCost(f.type, f.level);   // null at max level
+                const upBatch = nextBatchSize(f.type, f.level);
+                const canUpgrade = upCost !== null && money >= upCost;
 
                 return (
-                    <Pressable
+                    <View
                         key={f.type}
-                        onPress={() => (f.owned ? engine.tapFactory(f.type) : engine.buyFactory(f.type))}
-                        style={{
-                            position: "absolute",
-                            left: rect.x, top: rect.y, width: FACTORY_W, height: FACTORY_H,
-                            backgroundColor: f.owned ? "#ffe0b2" : "#bdbdbd",
-                            borderRadius: 10, borderWidth: 3, borderColor: f.owned ? "#e65100" : "#757575",
-                            opacity: f.owned || canAfford ? 1 : 0.6,
-                            alignItems: "center", justifyContent: "center"
-                        }}
+                        style={{ position: "absolute", left: rect.x, top: rect.y, width: FACTORY_W, height: FACTORY_TOTAL_H }}
                     >
-                        <Text style={{ fontSize: 24 }}>{cfg.emoji}</Text>
-
-                        {f.owned ? (
-                            <>
+                        <Pressable
+                            onPress={() => (f.owned ? engine.tapFactory(f.type) : engine.buyFactory(f.type))}
+                            style={{
+                                height: FACTORY_H,
+                                backgroundColor: f.owned ? "#ffe0b2" : "#bdbdbd",
+                                borderRadius: 10, borderWidth: 3,
+                                borderColor: f.owned ? "#e65100" : "#757575",
+                                opacity: f.owned || canAfford ? 1 : 0.5,
+                                alignItems: "center", justifyContent: "center",
+                            }}
+                        >
+                            <Text style={{ fontSize: 26 }}>{cfg.emoji}</Text>
+                            {f.owned ? (
                                 <Text style={{ fontSize: 10, fontWeight: "bold" }}>
                                     Lv {f.level}/{MAX_FACTORY_LEVEL}
                                 </Text>
-                                {f.processing && (
-                                    <View style={{ width: FACTORY_W - 16, height: 5, backgroundColor: "#fff", borderRadius: 3, marginTop: 2 }}>
-                                        <View style={{ width: `${progress * 100}%`, height: 5, backgroundColor: "#4caf50", borderRadius: 3 }} />
-                                    </View>
-                                )}
-                            </>
-                        ) : (
-                            <Text style={{ fontSize: 11, fontWeight: "bold" }}>🪙 {cfg.price}</Text>
+                            ) : (
+                                <Text style={{ fontSize: 11, fontWeight: "bold" }}>💰 {cfg.price}</Text>
+                            )}
+                        </Pressable>
+
+                        {f.owned && (upCost !== null) && (
+                            <Pressable
+                                onPress={() => engine.upgradeFactory(f.type)}
+                                disabled={upCost === null}
+                                style={{
+                                    marginTop: UPGRADE_GAP, height: UPGRADE_H, borderRadius: 6,
+                                    alignItems: "center", justifyContent: "center",
+                                    backgroundColor: upCost === null ? "#9e9e9e" : "#4caf50",
+                                    opacity: upCost === null || canUpgrade ? 1 : 0.45,
+                                }}
+                            >
+                                <Text style={{ fontSize: 10, fontWeight: "bold", color: "white" }}>
+                                    {upCost === null ? "MAX" : `⬆️  🪙${upCost}`}
+                                </Text>
+                            </Pressable>
                         )}
-                    </Pressable>
-                )
+
+                        {f.owned && f.processing && (
+                            <View
+                                pointerEvents="none"
+                                style={{
+                                    position: "absolute", right: -10, top: 6, height: FACTORY_H - 12, width: 7,
+                                    backgroundColor: "#fff", borderRadius: 4,
+                                    borderWidth: 1, borderColor: "#e65100",
+                                    justifyContent: "flex-end", overflow: "hidden",
+                                }}
+                            >
+                                <View style={{ width: "100%", height: `${progress * 100}%`, backgroundColor: "#4caf50" }} />
+                            </View>
+                        )}
+                    </View>
+                );
             })}
 
             {/* ******** Entities ************ */}
@@ -401,9 +428,9 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             <Text style={{ fontSize: 12, marginBottom: 4 }}>
                                 Truck {cargoUsed}/{truck.capacity} (tap to remove)
                             </Text>
-                            <View style={{ flexDirection: "row", flexWrap:"wrap", gap: 8 }}>
+                            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                                 {inTruck.length === 0 && (
-                                    <Text style={{fontSize:12, opacity:0.6}}>Truck is Empty</Text>
+                                    <Text style={{ fontSize: 12, opacity: 0.6 }}>Truck is Empty</Text>
                                 )}
                                 {inTruck.map(t => (
                                     <Pressable

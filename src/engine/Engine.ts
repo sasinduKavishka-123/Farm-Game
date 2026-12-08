@@ -1,6 +1,6 @@
 
 import { use } from "react";
-import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME, START_MONEY, LEVELS, GoalType, emptyStock, AnimalType, isAnimal, isProduct, FACTORY_ORDER, FactoryType, FACTORY_W, FACTORY_GAP, FACTORY_H, FACTORIES, batchSize, OUTPUT_SPREAD } from "./config";
+import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME, START_MONEY, LEVELS, GoalType, emptyStock, AnimalType, isAnimal, isProduct, FACTORY_ORDER, FactoryType, FACTORY_W, FACTORY_GAP, FACTORY_H, FACTORIES, batchSize, OUTPUT_SPREAD, MAX_FACTORY_LEVEL, nextUpgradeCost } from "./config";
 import { Entity, FactoryState, Floater, GoalState, Truck } from "./types";
 
 export class Engine {
@@ -75,7 +75,7 @@ export class Engine {
         const g = this.ground
         return {
             x: g.x + g.w / 2 - totalW / 2 + index * (FACTORY_W + FACTORY_GAP),
-            y: g.y + g.h + 8,
+            y: g.y + g.h + 2,
             w: FACTORY_W,
             h: FACTORY_H
         }
@@ -88,6 +88,22 @@ export class Engine {
 
         this.money -= FACTORIES[type].price
         f.owned = true
+        return true
+    }
+
+    upgradeFactory(type: FactoryType): boolean {
+        const f = this.factories.find(x => x.type === type)
+        if (!f || !f.owned) return false
+        if (f.level >= MAX_FACTORY_LEVEL) return false
+
+        const cost = nextUpgradeCost(type, f.level)
+        if (cost === null || this.money < cost) return false
+
+        this.money -= cost
+        f.level += 1
+
+        const rect = this.factoryRect(type)
+        this.addFloater(`Lv +1 ⬆️`, rect.x + 14, rect.y -24)
         return true
     }
 
@@ -181,10 +197,10 @@ export class Engine {
         this.height = height
 
         const w = width * 0.5
-        const h = height * 0.62
+        const h = height * 0.58
         this.ground = {
             x: (width - w) / 2 + 22,
-            y: (height - h) / 2 - 8,
+            y: (height - h) / 2 - 16,
             w,
             h
         }

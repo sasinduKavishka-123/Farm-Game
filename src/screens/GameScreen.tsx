@@ -6,7 +6,7 @@ import { useProgress } from '@/save/ProgressContext'
 import { useRouter } from 'expo-router'
 import { StatusBar } from "expo-status-bar"
 import { useCallback, useEffect, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { AppState, Pressable, Text, View } from 'react-native'
 
 
 // *********** Helpers **************
@@ -30,11 +30,12 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     const [menuOpen, setMenuOpen] = useState(false)
     const [panelOpen, setPanelOpen] = useState(false)
     const [showBaner, setShowBanner] = useState(false)
+    const [introOpen, setIntroOpen] = useState(true)
 
     const {
         engine, money, ground, warehouse, used, truck, factories, goals,
         levelTime, levelCompleted, targetTime, counts, subscribe
-    } = useGameLoop(menuOpen || panelOpen || showBaner, levelIndex)
+    } = useGameLoop(menuOpen || panelOpen || showBaner || introOpen, levelIndex)
 
     const router = useRouter()
     const { completeLevel } = useProgress()
@@ -69,11 +70,17 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
         const ok = engine.collect(id)
     }, [engine])
 
+    const goalText = (type: string, amount: number) =>
+        type === "money" ? `Earn ${amount}`
+            : type === "chickens" || type === "cows" || type === "sheep" ? `Own ${amount}`
+                : `Collect ${amount}`;
+
     const handleReset = () => {
         engine.reset()
         setPanelOpen(false)
         setMenuOpen(false)
         setShowBanner(false)
+        setIntroOpen(true)
     }
 
     const handleQuit = () => {
@@ -95,6 +102,14 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     const goToLevelSelect = () => {
         router.dismissTo("/")
     }
+
+    // ************ Auto pause on background *************
+    useEffect(() => {
+        const sub = AppState.addEventListener("change", state => {
+            if (state !== "active") setMenuOpen(true)
+        })
+        return () => sub.remove()
+    }, [])
 
     useEffect(() => {
         if (!levelCompleted) {
@@ -236,6 +251,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             )}
                         </Pressable>
 
+                        {/* **** Upgrade Pill ********* */}
                         {f.owned && (upCost !== null) && (
                             <Pressable
                                 onPress={() => engine.upgradeFactory(f.type)}
@@ -253,6 +269,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             </Pressable>
                         )}
 
+                        {/* ****** Progress Bar ********  */}
                         {f.owned && f.processing && (
                             <View
                                 pointerEvents="none"
@@ -336,7 +353,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                         {g.done ?
                             (<Text style={{ fontSize: 16, color: "#2e7d32" }}>✅</Text>)
                             :
-                            (<Text style={{ fontSize: 14, fontWeight: "bold", flex: 1 }}>
+                            (<Text style={{ fontSize: 14, fontWeight: "600", flex: 1 }}>
                                 {g.current} / {g.amount}
                             </Text>)
                         }
@@ -390,7 +407,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             padding: 14, gap: 10
                         }}
                     >
-                        <Text style={{ fontSize: 16, fontWeight: "bold" }}>🚚 Load the truck</Text>
+                        <Text style={{ fontSize: 16, fontWeight: "bold", textAlign: "center" }}>Load the truck</Text>
 
                         {truck.status === "away" && (
                             <Text style={{ fontSize: 12, color: "#c62828" }}>
@@ -400,10 +417,10 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
                         {/* ---------- warehouse ------- */}
                         <View>
-                            <Text style={{ fontSize: 12, marginBottom: 4 }}>
+                            <Text style={{ fontSize: 12, marginBottom: 4, fontWeight: "semibold" }}>
                                 Warehouse (tap to load)
                             </Text>
-                            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, minHeight: 72 }}>
                                 {inWarehouse.length === 0 && (
                                     <Text style={{ fontSize: 12, opacity: 0.6 }}>Warehouse is Empty</Text>
                                 )}
@@ -425,10 +442,10 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
                         {/* ---------- truck ------- */}
                         <View>
-                            <Text style={{ fontSize: 12, marginBottom: 4 }}>
+                            <Text style={{ fontSize: 12, marginBottom: 4, fontWeight: "semibold" }}>
                                 Truck {cargoUsed}/{truck.capacity} (tap to remove)
                             </Text>
-                            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, minHeight: 72 }}>
                                 {inTruck.length === 0 && (
                                     <Text style={{ fontSize: 12, opacity: 0.6 }}>Truck is Empty</Text>
                                 )}
@@ -557,6 +574,57 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                 <Text style={{ color: "#fff", fontWeight: "bold" }}>Play Again</Text>
                             </Pressable>
                         </View>
+
+                    </View>
+                </View>
+            )}
+
+            {/* ************* Intro Panel ********************* */}
+            {introOpen && (
+                <View
+                    style={{
+                        position: "absolute", top: 0, bottom: 0, left: 0, right: 0,
+                        backgroundColor: "rgba(0,0,0,0.55)",
+                        alignItems: "center", justifyContent: "center",
+                        zIndex: 18, elevation: 18
+                    }}
+                >
+                    <View
+                        style={{
+                            width: 300, backgroundColor: "#fff8e1", borderRadius: 16,
+                            borderWidth: 3, borderColor: "#ffb300",
+                            padding: 16, gap: 10, alignItems: "stretch"
+                        }}
+                    >
+                        <Text style={{ fontSize: 22, fontWeight: "bold", textAlign: "center" }}>
+                            Level {level.id}
+                        </Text>
+
+                        <Text style={{ fontSize: 13, fontWeight: "bold" }}>Goals</Text>
+                        {level.goals.map((g, i) => (
+                            <View
+                                key={i}
+                                style={{
+                                    flexDirection: "row", alignItems: "center", gap: 8,
+                                    backgroundColor: "#fff", borderRadius: 8,
+                                    paddingHorizontal: 10, paddingVertical: 6
+                                }}
+                            >
+                                <Text style={{ fontSize: 22 }}>{GOAL_INFO[g.type].emoji}</Text>
+                                <Text style={{ fontSize: 14 }}>{goalText(g.type, g.amount)}</Text>
+                            </View>
+                        ))}
+
+                        <Text style={{ fontSize: 13, textAlign: "center" }}>
+                            ⏱️ Finish within <Text style={{fontWeight:"bold"}}>{formatTime(level.targetTime)}</Text> for the bonus star
+                        </Text>
+
+                        <Pressable
+                            onPress={() => setIntroOpen(false)}
+                            style={{ backgroundColor: "#4caf50", borderRadius: 10, padding: 12, alignItems: "center" }}
+                        >
+                            <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>Start</Text>
+                        </Pressable>
 
                     </View>
                 </View>

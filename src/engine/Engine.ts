@@ -103,7 +103,7 @@ export class Engine {
         f.level += 1
 
         const rect = this.factoryRect(type)
-        this.addFloater(`Lv +1 ⬆️`, rect.x + 14, rect.y -24)
+        this.addFloater(`Lv +1 ⬆️`, rect.x + 14, rect.y - 24)
         return true
     }
 
@@ -119,6 +119,9 @@ export class Engine {
         f.batch = take
         f.timeLeft = cfg.processTime
         f.processing = true
+
+        const rect = this.factoryRect(type)
+        this.addFloater(`-${take} ${PRODUCTS[cfg.input].emoji}`, rect.x + 14, rect.y - 24)
         return true
     }
 

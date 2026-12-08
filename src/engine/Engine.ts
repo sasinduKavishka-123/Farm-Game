@@ -1,7 +1,7 @@
 
 import { use } from "react";
-import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME, START_MONEY, LEVELS, GoalType, emptyStock, AnimalType, isAnimal, isProduct } from "./config";
-import { Entity, Floater, GoalState, Truck } from "./types";
+import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME, START_MONEY, LEVELS, GoalType, emptyStock, AnimalType, isAnimal, isProduct, FACTORY_ORDER, FactoryType, FACTORY_W, FACTORY_GAP, FACTORY_H, FACTORIES, batchSize, OUTPUT_SPREAD } from "./config";
+import { Entity, FactoryState, Floater, GoalState, Truck } from "./types";
 
 export class Engine {
     entities: Entity[] = []
@@ -31,14 +31,109 @@ export class Engine {
     levelTime = 0
     levelComplete = false
     goals: GoalState[] = []
+    factories: FactoryState[] = []
 
     constructor(levelIndex = 0) {
         this.levelIndex = levelIndex
+        this.money = LEVELS[levelIndex].startMoney ?? START_MONEY
         this.goals = this.buildGoals()
+        this.factories = this.buildFactories()
     }
 
     get targetTime() {
         return LEVELS[this.levelIndex].targetTime
+    }
+
+    private buildFactories(): FactoryState[] {
+        const enabled = LEVELS[this.levelIndex].factories ?? []
+
+        return FACTORY_ORDER.filter(t => enabled.includes(t)).map(type => ({
+            type,
+            owned: false,
+            level: 1,
+            processing: false,
+            timeLeft: 0,
+            batch: 0
+        }))
+    }
+
+    spawnStartAnimals() {
+        const start = LEVELS[this.levelIndex].startAnimals ?? {}
+        for (const key in start) {
+            const type = key as AnimalType
+            const n = start[type] ?? 0
+            for (let i = 0; i < n; i++) {
+                this.addAnimal(type)
+            }
+        }
+    }
+
+    factoryRect(type: FactoryType) {
+        const count = this.factories.length
+        const index = this.factories.findIndex(f => f.type === type)
+        const totalW = count * FACTORY_W + (count - 1) * FACTORY_GAP
+        const g = this.ground
+        return {
+            x: g.x + g.w / 2 - totalW / 2 + index * (FACTORY_W + FACTORY_GAP),
+            y: g.y + g.h + 8,
+            w: FACTORY_W,
+            h: FACTORY_H
+        }
+    }
+
+    buyFactory(type: FactoryType): boolean {
+        const f = this.factories.find(x => x.type === type)
+        if (!f || f.owned) return false
+        if (this.money < FACTORIES[type].price) return false
+
+        this.money -= FACTORIES[type].price
+        f.owned = true
+        return true
+    }
+
+    tapFactory(type: FactoryType): boolean {
+        const f = this.factories.find(x => x.type === type)
+        if (!f || !f.owned || f.processing) return false
+
+        const cfg = FACTORIES[type]
+        const take = Math.min(batchSize(type, f.level), this.warehouse[cfg.input])
+        if (take <= 0) return false
+
+        this.warehouse[cfg.input] -= take
+        f.batch = take
+        f.timeLeft = cfg.processTime
+        f.processing = true
+        return true
+    }
+
+    updateFactories(dt: number) {
+        for (const f of this.factories) {
+            if (!f.processing) continue
+
+            f.timeLeft -= dt
+            if (f.timeLeft > 0) continue
+
+            const cfg = FACTORIES[f.type]
+            const rect = this.factoryRect(f.type)
+            const cx = rect.x + rect.w / 2 - this.spriteSize / 2
+
+            for (let i = 0; i < f.batch; i++) {
+                this.entities.push({
+                    id: this.nextId++,
+                    type: cfg.output,
+                    x: cx + (i - (f.batch - 1) / 2) * OUTPUT_SPREAD,
+                    y: rect.y - this.spriteSize - 4,
+                    vx: 0,
+                    vy: 0,
+                    timer: PRODUCTS[cfg.output].spoilTime,
+                    age: 0
+                })
+            }
+
+            f.processing = false
+            f.batch = 0
+            f.timeLeft = 0
+        }
     }
 
     private buildGoals(): GoalState[] {
@@ -54,6 +149,9 @@ export class Engine {
             case "eggs": return this.collected.egg
             case "wool": return this.collected.wool
             case "milk": return this.collected.milk
+            case "bread": return this.collected.bread
+            case "tshirt": return this.collected.tshirt
+            case "cheese": return this.collected.cheese
             case "money": return this.money
             case "chickens": return this.count("chicken")
             case "sheeps": return this.count("sheep")
@@ -93,8 +191,8 @@ export class Engine {
 
         // put entities back to ground
         for (const e of this.entities) {
-            this.clampToGround(e)
-            if (e.type === "chicken") {
+            if (isAnimal(e.type)) {
+                this.clampToGround(e)
                 e.state = "idel"
                 e.wait = 0
             }
@@ -205,21 +303,11 @@ export class Engine {
     }
 
     // ********** Animals *************
-    // canBuyChicken() {
-    //     const cfg = ANIMALS.chicken
-    //     return this.money >= cfg.price && this.count("chicken") < cfg.max
-    // }
     canByAnimal(type: AnimalType) {
         const animal = ANIMALS[type]
         return this.money >= animal.price && this.count(type) < animal.max
     }
 
-    // buyChicken(): boolean {
-    //     if (!this.canBuyChicken()) return false
-    //     this.money -= ANIMALS.chicken.price
-    //     this.addChicken()
-    //     return true
-    // }
     buyAnimal(type: AnimalType): boolean {
         if (!this.canByAnimal(type)) return false
         this.money -= ANIMALS[type].price
@@ -298,6 +386,7 @@ export class Engine {
         if (!this.levelComplete) this.levelTime += dt
 
         this.updateTruck(dt)
+        this.updateFactories(dt)
 
         for (const f of this.floaters) f.age += dt
         this.floaters = this.floaters.filter(f => f.age < FLOTER_TIME)
@@ -356,7 +445,7 @@ export class Engine {
     reset() {
         this.entities = []
         this.floaters = []
-        this.money = START_MONEY
+        this.money = LEVELS[this.levelIndex].startMoney ?? START_MONEY
         this.time = 0
         this.nextId = 1
         this.warehouse = emptyStock()
@@ -367,6 +456,8 @@ export class Engine {
             pendingMoney: 0,
             capacity: TRUCK_CAPACITY
         }
+        this.factories = this.buildFactories()
+        this.spawnStartAnimals()
 
         this.collected = emptyStock()
         this.levelTime = 0

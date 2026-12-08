@@ -1,7 +1,10 @@
 export const PRODUCTS = {
-    egg: { value: 10, size: 1, emoji: "🥚", spoilTime: 8 },
-    wool: { value: 100, size: 3, emoji: "🧶", spoilTime: 10 },
-    milk: { value: 500, size: 5, emoji: "🥛", spoilTime: 12 },
+    egg: { value: 10, size: 1, emoji: "🥚", spoilTime: 6 },
+    wool: { value: 100, size: 2, emoji: "🧶", spoilTime: 8 },
+    milk: { value: 500, size: 3, emoji: "🥛", spoilTime: 10 },
+    bread: { value: 25, size: 2, emoji: "🍞", spoilTime: 7 },
+    tshirt: { value: 250, size: 4, emoji: "👕", spoilTime: 9 },
+    cheese: { value: 500, size: 5, emoji: "🧀", spoilTime: 11 },
 } as const
 
 export type ProductType = keyof typeof PRODUCTS
@@ -26,6 +29,50 @@ export const ANIMALS = {
 
 export type AnimalType = keyof typeof ANIMALS
 
+export const MAX_FACTORY_LEVEL = 3
+
+export const FACTORIES = {
+    bakery: {
+        name: "Bakery",
+        emoji: "🍞",
+        input: "egg" as ProductType,
+        output: "bread" as ProductType,
+        processTime: 10,
+        price: 300,
+        batch: [1, 3, 5]
+    },
+    tailor: {
+        name: "Tailor Shop",
+        emoji: "👕",
+        input: "wool" as ProductType,
+        output: "tshirt" as ProductType,
+        processTime: 14,
+        price: 500,
+        batch: [1, 3, 5]
+    },
+    cheese: {
+        name: "Cheese Factory",
+        emoji: "🧀",
+        input: "milk" as ProductType,
+        output: "cheese" as ProductType,
+        processTime: 18,
+        price: 700,
+        batch: [1, 3, 5]
+    }
+}
+
+export type FactoryType = keyof typeof FACTORIES
+
+export const FACTORY_ORDER: FactoryType[] = ["bakery", "tailor", "cheese"]
+
+export const FACTORY_W = 70
+export const FACTORY_H = 64
+export const FACTORY_GAP = 10
+export const OUTPUT_SPREAD = 26
+
+export const batchSize = (type: FactoryType, level: number) =>
+    FACTORIES[type].batch[Math.min(Math.max(level, 1), MAX_FACTORY_LEVEL) - 1]
+
 export const isAnimal = (t: string): t is AnimalType => t in ANIMALS
 export const isProduct = (t: string): t is ProductType => t in PRODUCTS
 
@@ -40,34 +87,48 @@ export const TRUCK_CAPACITY = 10
 export const TRIP_TIME = 5
 export const FLOTER_TIME = 1.2
 
-export const START_MONEY = 1000
+export const START_MONEY = 100
 
-export type GoalType = "eggs" | "wool" | "milk" | "chickens" | "sheeps" | "cows" | "money"
+export type GoalType =
+    "eggs" | "wool" | "milk" | "bread" | "tshirt" | "cheese" |
+    "chickens" | "sheeps" | "cows" | "money"
+
 export type GoalDef = { type: GoalType; amount: number }
-
-export type LevelDef = {
-    id: number
-    goals: GoalDef[]
-    targetTime: number
-}
 
 export const GOAL_INFO: Record<GoalType, { emoji: string }> = {
     eggs: { emoji: "🥚" },
     wool: { emoji: "🧶" },
     milk: { emoji: "🥛" },
+    bread: { emoji: "🍞" },
+    tshirt: { emoji: "👕" },
+    cheese: { emoji: "🧀" },
     chickens: { emoji: "🐔" },
     sheeps: { emoji: "🐑" },
     cows: { emoji: "🐄" },
     money: { emoji: "🪙" }
 }
 
+export type LevelDef = {
+    id: number
+    goals: GoalDef[]
+    targetTime: number
+    startMoney?: number
+    startAnimals?: Partial<Record<AnimalType, number>>
+    factories?: FactoryType[]
+}
+
 export const LEVELS: LevelDef[] = [
     {
         id: 1,
         goals: [
-            { type: "eggs", amount: 1 }
+            { type: "eggs", amount: 2 }
         ],
-        targetTime: 15     // *********** seconds
+        targetTime: 15,     // *********** seconds,
+        startMoney:5000,
+        startAnimals:{
+            cow: 2
+        },
+        factories:["bakery", "tailor","cheese"]
     },
     {
         id: 2,
@@ -120,5 +181,5 @@ export const LEVELS: LevelDef[] = [
             { type: "money", amount: 3000 },
         ],
         targetTime: 480,
-    }    
+    }
 ]

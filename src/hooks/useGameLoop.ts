@@ -29,6 +29,7 @@ export function useGameLoop(paused: boolean, levelIndex = 0) {
         warehouse: { ...engine.warehouse },
         used: engine.warehouseUsed(),
         truck: { ...engine.truck, cargo: { ...engine.truck.cargo } },
+        factories: engine.factories.map(f => ({ ...f })),
         goals: engine.goals.map(g => ({
             ...g,
             current: g.done ? g.amount : Math.min(engine.goalCurrent(g.type), g.amount)
@@ -73,10 +74,12 @@ export function useGameLoop(paused: boolean, levelIndex = 0) {
             raf = requestAnimationFrame(loop)
         }
 
+        engine.spawnStartAnimals()
+
         raf = requestAnimationFrame(loop)
         return () => cancelAnimationFrame(raf)
 
     }, [engine])
 
-    return {engine, subscribe, ...hud}
+    return { engine, subscribe, ...hud }
 }

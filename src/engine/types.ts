@@ -1,8 +1,8 @@
-import { AnimalType, GoalType, ProductType } from "./config";
+import { AnimalType, FactoryType, GoalType, ProductType } from "./config";
 
 export type Entity = {
     id: number;
-    type: AnimalType|ProductType;
+    type: AnimalType | ProductType;
     x: number;
     y: number;
     vx: number;
@@ -49,4 +49,13 @@ export type GoalView = GoalState & { current: number }
 export type SaveData = {
     version: number
     stars: Record<number, number>   // level id , stars
+}
+
+export type FactoryState = {
+    type: FactoryType
+    owned: boolean
+    level: number
+    processing: boolean
+    timeLeft: number
+    batch: number
 }

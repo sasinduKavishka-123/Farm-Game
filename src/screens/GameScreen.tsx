@@ -1,5 +1,5 @@
 import { EntityLayer } from '@/components/EntityLayer'
-import { ANIMALS, AnimalType, FLOTER_TIME, GOAL_INFO, isAnimal, LEVELS, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
+import { ANIMALS, AnimalType, FACTORIES, FACTORY_H, FACTORY_W, FLOTER_TIME, GOAL_INFO, isAnimal, LEVELS, MAX_FACTORY_LEVEL, PRODUCTS, ProductType, TRIP_TIME, WAREHOUSE_CAPACITY } from '@/engine/config'
 import { Entity } from '@/engine/types'
 import { useGameLoop } from '@/hooks/useGameLoop'
 import { useProgress } from '@/save/ProgressContext'
@@ -36,7 +36,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     const [showBaner, setShowBanner] = useState(false)
 
     const {
-        engine, money, ground, warehouse, used, truck, goals,
+        engine, money, ground, warehouse, used, truck, factories, goals,
         levelTime, levelCompleted, targetTime, counts, subscribe
     } = useGameLoop(menuOpen || panelOpen || showBaner, levelIndex)
 
@@ -57,6 +57,9 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     const cargoValue = productTypes.reduce(
         (sum, t) => sum + truck.cargo[t] * PRODUCTS[t].value, 0
     );
+
+    const inWarehouse = productTypes.filter(t => warehouse[t] > 0)
+    const inTruck = productTypes.filter(t => truck.cargo[t] > 0)
 
     const canSend = truck.status === "waiting" && cargoUsed > 0
 
@@ -200,7 +203,47 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 </View>
             </View>
 
-            {/* Entities */}
+            {/* ******** Factories *****************  */}
+            {factories.map(f => {
+                const cfg = FACTORIES[f.type]
+                const rect = engine.factoryRect(f.type)
+                const progress = f.processing ? 1 - f.timeLeft / cfg.processTime : 0
+                const canAfford = money >= cfg.price
+
+                return (
+                    <Pressable
+                        key={f.type}
+                        onPress={() => (f.owned ? engine.tapFactory(f.type) : engine.buyFactory(f.type))}
+                        style={{
+                            position: "absolute",
+                            left: rect.x, top: rect.y, width: FACTORY_W, height: FACTORY_H,
+                            backgroundColor: f.owned ? "#ffe0b2" : "#bdbdbd",
+                            borderRadius: 10, borderWidth: 3, borderColor: f.owned ? "#e65100" : "#757575",
+                            opacity: f.owned || canAfford ? 1 : 0.6,
+                            alignItems: "center", justifyContent: "center"
+                        }}
+                    >
+                        <Text style={{ fontSize: 24 }}>{cfg.emoji}</Text>
+
+                        {f.owned ? (
+                            <>
+                                <Text style={{ fontSize: 10, fontWeight: "bold" }}>
+                                    Lv {f.level}/{MAX_FACTORY_LEVEL}
+                                </Text>
+                                {f.processing && (
+                                    <View style={{ width: FACTORY_W - 16, height: 5, backgroundColor: "#fff", borderRadius: 3, marginTop: 2 }}>
+                                        <View style={{ width: `${progress * 100}%`, height: 5, backgroundColor: "#4caf50", borderRadius: 3 }} />
+                                    </View>
+                                )}
+                            </>
+                        ) : (
+                            <Text style={{ fontSize: 11, fontWeight: "bold" }}>🪙 {cfg.price}</Text>
+                        )}
+                    </Pressable>
+                )
+            })}
+
+            {/* ******** Entities ************ */}
             <EntityLayer
                 engine={engine}
                 subscribe={subscribe}
@@ -333,13 +376,15 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             <Text style={{ fontSize: 12, marginBottom: 4 }}>
                                 Warehouse (tap to load)
                             </Text>
-                            <View style={{ flexDirection: "row", gap: 8 }}>
-                                {productTypes.map(t => (
+                            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                                {inWarehouse.length === 0 && (
+                                    <Text style={{ fontSize: 12, opacity: 0.6 }}>Warehouse is Empty</Text>
+                                )}
+                                {inWarehouse.map(t => (
                                     <Pressable
                                         key={t}
                                         onPress={() => engine.loadToTruck(t)}
                                         style={{
-                                            opacity: warehouse[t] > 0 ? 1 : 0.35,
                                             backgroundColor: "#ffffff", borderRadius: 10,
                                             padding: 8, alignItems: "center", minWidth: 64,
                                         }}
@@ -356,13 +401,15 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             <Text style={{ fontSize: 12, marginBottom: 4 }}>
                                 Truck {cargoUsed}/{truck.capacity} (tap to remove)
                             </Text>
-                            <View style={{ flexDirection: "row", gap: 8 }}>
-                                {productTypes.map(t => (
+                            <View style={{ flexDirection: "row", flexWrap:"wrap", gap: 8 }}>
+                                {inTruck.length === 0 && (
+                                    <Text style={{fontSize:12, opacity:0.6}}>Truck is Empty</Text>
+                                )}
+                                {inTruck.map(t => (
                                     <Pressable
                                         key={t}
                                         onPress={() => engine.unloadFromTruck(t)}
                                         style={{
-                                            opacity: truck.cargo[t] > 0 ? 1 : 0.35,
                                             backgroundColor: "#e8f5e9", borderRadius: 10,
                                             padding: 8, alignItems: "center", minWidth: 64,
                                         }}

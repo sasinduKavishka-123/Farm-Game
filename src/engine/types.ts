@@ -46,12 +46,6 @@ export type GoalState = {
 
 export type GoalView = GoalState & { current: number }
 
-
-export type SaveData = {
-    version: number
-    stars: Record<number, number>   // level id , stars
-}
-
 export type FactoryState = {
     type: FactoryType
     owned: boolean
@@ -59,4 +53,20 @@ export type FactoryState = {
     processing: boolean
     timeLeft: number
     batch: number
+}
+
+export type GameEvent = "truckArrive" | "factoryDone" | "levelComplete" | "spawn" | "buy"
+
+
+// ********** Save types ****************
+
+export type Settings = {
+    sound: boolean
+    music: boolean
+}
+
+export type SaveData = {
+    version: number
+    stars: Record<number, number>   // level id , stars
+    settings: Settings
 }

@@ -1,6 +1,9 @@
+import { pauseMusic, play, resumeMusic, startMusic, stopMusic } from '@/audio/audioManager'
 import { EntityLayer } from '@/components/EntityLayer'
+import { SettingsPanel } from '@/components/SettingPanel'
 import {
     ANIMALS, AnimalType, FACTORIES, FACTORY_H, FACTORY_TOTAL_H, FACTORY_W, FLOTER_TIME, GOAL_INFO, isAnimal,
+    isProduct,
     LEVELS, MAX_BUILDING_LEVEL, MAX_FACTORY_LEVEL, nextBatchSize, nextTruckCost, nextUpgradeCost, nextWarehouseCost, PRODUCTS, ProductType, truckCapacity, UPGRADE_GAP, UPGRADE_H,
     UPGRADE_W,
     warehouseCapacity
@@ -83,6 +86,9 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
     const handleCollect = useCallback((id: number, type: Entity["type"]) => {
         const ok = engine.collect(id)
+        if (ok) { play("collect") }
+        else if (isProduct(type)) play("error")
+
     }, [engine])
 
     const goalText = (type: string, amount: number) =>
@@ -106,6 +112,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     const handleSend = () => {
         if (engine.sendTruck()) {
             setPanelOpen(false)
+            play("truckLeave")
         }
     }
 
@@ -118,13 +125,28 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
         router.dismissTo("/")
     }
 
-    // ************ Auto pause on background *************
+    // ************ auto pause on background *************
     useEffect(() => {
         const sub = AppState.addEventListener("change", state => {
-            if (state !== "active") setMenuOpen(true)
+            if (state !== "active") {
+                pauseMusic()
+                setMenuOpen(true)
+            }
         })
         return () => sub.remove()
     }, [])
+
+    // *********** start or stop music ******************
+    useEffect(() => {
+        startMusic();
+        return () => stopMusic();
+    }, []);
+
+    // ******* Pause and resume music ************
+    useEffect(() => {
+        if (menuOpen) pauseMusic();
+        else resumeMusic();
+    }, [menuOpen]);
 
     useEffect(() => {
         if (!levelCompleted) {
@@ -134,7 +156,10 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
         else {
             completeLevel(level.id, stars)
         }
-        const t = setTimeout(() => setShowBanner(true), 800)
+        const t = setTimeout(() => {
+            setShowBanner(true)
+            stopMusic()
+        }, 800)
         return () => clearTimeout(t)
     }, [levelCompleted])
 
@@ -292,13 +317,24 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                     cost={upCost}
                                     next={upBatch}
                                     active={upCost !== null && money >= upCost}
-                                    onPress={() => engine.upgradeFactory(f.type)}
+                                    onPress={() => {
+                                        if(engine.upgradeFactory(f.type)) play("upgrade")
+                                    }}
                                 />
                             </View>
                         )}
 
                         <Pressable
-                            onPress={() => (f.owned ? engine.tapFactory(f.type) : engine.buyFactory(f.type))}
+                            // onPress={() => (f.owned ? engine.tapFactory(f.type) : engine.buyFactory(f.type))}
+                            onPress={() => {
+                                if(f.owned){
+                                    const ok = engine.tapFactory(f.type)
+                                    play(ok? "factoryStart":"error")
+                                }
+                                else{
+                                    if(engine.buyFactory(f.type)) play("buy")
+                                }
+                            }}
                             style={{
                                 position: "absolute", left: UPGRADE_W + UPGRADE_GAP, top: 0,
                                 width: FACTORY_W, height: FACTORY_H,
@@ -362,7 +398,9 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                 next={trNext}
                                 active={canUpTr}
                                 note={truckAway ? "away" : undefined}
-                                onPress={() => engine.upgradeTruck()}
+                                onPress={() => {
+                                    if (engine.upgradeTruck()) play("upgrade")
+                                }}
                             />
                             <View style={{ width: 64, height: 65, alignItems: "center", justifyContent: "center" }} pointerEvents="none">
                                 {truck.status === "waiting" && <Text style={{ fontSize: 52 }}>🚚</Text>}
@@ -404,7 +442,9 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                 cost={whCost}
                                 next={whNext}
                                 active={canUpWh}
-                                onPress={() => engine.upgradeWarehouse()}
+                                onPress={() => {
+                                    if (engine.upgradeWarehouse()) play("upgrade")
+                                }}
                             />
                         </View>
                     </View>
@@ -456,7 +496,10 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
             {/* ******** Menu button ********* */}
             <Pressable
-                onPress={() => setMenuOpen(true)}
+                onPress={() => {
+                    setMenuOpen(true)
+                    play("buttonClick")
+                }}
                 style={{
                     position: "absolute", bottom: 12, left: 12,
                     backgroundColor: "#3f7fd8", borderRadius: 12,
@@ -568,7 +611,6 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 </Pressable>
             )}
 
-
             {/* ****************** Menu Panel ********************* */}
             {menuOpen && (
                 <View
@@ -585,6 +627,8 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                         }}
                     >
                         <Text style={{ fontSize: 18, fontWeight: "bold", textAlign: "center" }}> Paused </Text>
+
+                        <SettingsPanel />
 
                         <Pressable
                             onPress={() => { setMenuOpen(false) }}
@@ -699,7 +743,10 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                         </Text>
 
                         <Pressable
-                            onPress={() => setIntroOpen(false)}
+                            onPress={() => {
+                                setIntroOpen(false)
+                                play("buttonClick")
+                            }}
                             style={{ backgroundColor: "#4caf50", borderRadius: 10, padding: 12, alignItems: "center" }}
                         >
                             <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>Start</Text>

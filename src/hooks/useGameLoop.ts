@@ -1,9 +1,10 @@
+import { play } from "@/audio/audioManager";
 import { Engine } from "@/engine/Engine";
 import { Entity, Floater, GoalView } from "@/engine/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 
-const HUD_INTERVAL = 100
+const HUD_INTERVAL = 150
 
 export function useGameLoop(paused: boolean, levelIndex = 0) {
     const { width, height } = useWindowDimensions()
@@ -66,6 +67,13 @@ export function useGameLoop(paused: boolean, levelIndex = 0) {
 
             if (!pausedRef.current) {
                 engine.update(dt)
+                for (const ev of engine.drainEvents()) {
+                    if (ev === "truckArrive") { play("truckArrive") }
+                    else if (ev === "factoryDone") { play("factoryDone") }
+                    else if (ev === "levelComplete") { play("levelComplete") }
+                    else if (ev === "spawn") { play("spawn") }
+                    else if (ev === "buy") { play("buy") }
+                }
                 listeners.forEach(fn => fn())
             }
 

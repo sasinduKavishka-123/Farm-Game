@@ -1,12 +1,16 @@
-import { SaveData } from "@/engine/types"
+import { SaveData, Settings } from "@/engine/types"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+
 
 const KEY = "farm-game-save"
 const VERSION = 1
 
+export const defaultSettings = (): Settings=> ({sound: true, music: true})
+
 export const defaultSave = (): SaveData => ({
     version: VERSION,
-    stars: {}
+    stars: {},
+    settings: defaultSettings()
 })
 
 export async function loadSave(): Promise<SaveData> {
@@ -18,6 +22,7 @@ export async function loadSave(): Promise<SaveData> {
         return {
             ...defaultSave(),
             stars: { ...(parsed?.stars ?? {}) },
+            settings: {...defaultSettings(), ...(parsed?.settings ?? {})},
             version: VERSION
         }
     }

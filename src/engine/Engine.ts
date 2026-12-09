@@ -1,4 +1,5 @@
 
+import { startMusic } from "@/audio/audioManager";
 import {
     ANIMALS, PRODUCTS, ProductType, FLOTER_TIME, START_MONEY, LEVELS, GoalType, emptyStock, AnimalType,
     isAnimal, isProduct, FACTORY_ORDER, FactoryType, FACTORY_W, FACTORY_GAP, FACTORY_H, FACTORIES,
@@ -7,7 +8,7 @@ import {
     FACTORY_SIDE_GAP,
     FACTORY_TOP_MIN
 } from "./config";
-import { Entity, FactoryState, Floater, GoalState, Truck } from "./types";
+import { Entity, FactoryState, Floater, GameEvent, GoalState, Truck } from "./types";
 
 export class Engine {
     entities: Entity[] = []
@@ -41,6 +42,18 @@ export class Engine {
     levelComplete = false
     goals: GoalState[] = []
     factories: FactoryState[] = []
+
+    events: GameEvent[] = []
+
+    private emit(e: GameEvent){
+        this.events.push(e)
+    }
+
+    drainEvents(): GameEvent[]{
+        const out = this.events
+        this.events=[]
+        return out
+    }
 
     constructor(levelIndex = 0) {
         this.levelIndex = levelIndex
@@ -184,6 +197,7 @@ export class Engine {
                     age: 0
                 })
             }
+            this.emit("factoryDone")
 
             f.processing = false
             f.batch = 0
@@ -225,6 +239,7 @@ export class Engine {
 
         if (this.goals.every(g => g.done)) {
             this.levelComplete = true
+            this.emit("levelComplete")
         }
     }
 
@@ -349,6 +364,7 @@ export class Engine {
             this.truck.pendingMoney = 0
             this.truck.timeLeft = 0
             this.truck.status = "waiting"
+            this.emit("truckArrive")
         }
     }
 
@@ -367,11 +383,11 @@ export class Engine {
         if (!this.canByAnimal(type)) return false
         this.money -= ANIMALS[type].price
         const x = this.ground.x + this.ground.w / 2
-        this.addAnimal(type, x, this.ground.y)
+        this.addAnimal(type, x, this.ground.y, true)
         return true
     }
 
-    addAnimal(type: AnimalType, x?: number, y?: number) {
+    addAnimal(type: AnimalType, x?: number, y?: number, announce = false) {
         const g = this.ground
         const s = this.spriteSize
         const animal = ANIMALS[type]
@@ -391,6 +407,8 @@ export class Engine {
             bobPhase: Math.random() * Math.PI * 2,
             age: 0
         })
+
+        if(announce) this.emit("buy")
     }
 
     // ********** Animal behavior ************
@@ -522,5 +540,8 @@ export class Engine {
         this.levelTime = 0
         this.levelComplete = false
         this.goals = this.buildGoals()
+
+        this.events = []
+        startMusic()
     }
 }

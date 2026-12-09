@@ -1,4 +1,4 @@
-import { SaveData } from "@/engine/types";
+import { SaveData, Settings } from "@/engine/types";
 
 
 export function getStars(save: SaveData, levelId: number): number{
@@ -13,4 +13,8 @@ export function isUnlocked(save: SaveData, levelId: number): boolean{
 export function withLevelResult(save: SaveData, levelId: number,stars: number): SaveData{
     const best = Math.max(getStars(save, levelId), stars)
     return {...save, stars: {...save.stars, [levelId]:best}}
+}
+
+export function withSetting(save: SaveData, key: keyof Settings, value: boolean): SaveData {
+  return { ...save, settings: { ...save.settings, [key]: value } };
 }

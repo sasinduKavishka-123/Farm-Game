@@ -27,6 +27,7 @@ export type Truck = {
     timeLeft: number
     pendingMoney: number
     capacity: number
+    tripTime: number
 }
 
 export type Floater = {

@@ -68,11 +68,14 @@ export type FactoryType = keyof typeof FACTORIES
 
 export const FACTORY_ORDER: FactoryType[] = ["bakery", "tailor", "cheese"]
 
-export const FACTORY_W = 76
+export const FACTORY_W = 70
 export const FACTORY_H = 64
-export const FACTORY_GAP = 30
-export const OUTPUT_SPREAD = 26
-export const UPGRADE_H = 18;
+export const FACTORY_GAP = 12
+export const FACTORY_SIDE_GAP = 22
+export const FACTORY_TOP_MIN = 94
+export const OUTPUT_SPREAD = 30
+export const UPGRADE_H = 24;
+export const UPGRADE_W = 66;
 export const UPGRADE_GAP = 4;
 export const FACTORY_TOTAL_H = FACTORY_H + UPGRADE_GAP + UPGRADE_H;
 
@@ -97,6 +100,36 @@ export function emptyStock(): Record<ProductType, number> {
 export const WAREHOUSE_CAPACITY = 20
 export const TRUCK_CAPACITY = 10
 export const TRIP_TIME = 5
+
+export const MAX_BUILDING_LEVEL = 3
+export const WAREHOUSE_UPGRADES = {
+    capacity: [20, 50, 100],
+    upgradeCost: [150, 300]
+}
+export const TRUCK_UPGRADES = {
+    capacity: [20, 40, 60],
+    tripTime: [15, 11, 8],
+    upgradeCost: [250, 500]
+}
+
+const clampLevel = (level: number) =>
+  Math.min(Math.max(level, 1), MAX_BUILDING_LEVEL);
+
+export const warehouseCapacity = (level: number) =>
+  WAREHOUSE_UPGRADES.capacity[clampLevel(level) - 1];
+
+export const truckCapacity = (level: number) =>
+  TRUCK_UPGRADES.capacity[clampLevel(level) - 1];
+
+export const truckTripTime = (level: number) =>
+  TRUCK_UPGRADES.tripTime[clampLevel(level) - 1];
+
+export const nextWarehouseCost = (level: number): number | null =>
+  level >= MAX_BUILDING_LEVEL ? null : WAREHOUSE_UPGRADES.upgradeCost[level - 1];
+
+export const nextTruckCost = (level: number): number | null =>
+  level >= MAX_BUILDING_LEVEL ? null : TRUCK_UPGRADES.upgradeCost[level - 1];
+
 export const FLOTER_TIME = 1.2
 
 export const START_MONEY = 100
@@ -138,7 +171,7 @@ export const LEVELS: LevelDef[] = [
         targetTime: 15,     // *********** seconds,
         startMoney: 5000,
         startAnimals: {
-            cow: 2
+            cow: 0
         },
         factories: ["bakery", "tailor", "cheese"]
     },

@@ -1,5 +1,10 @@
 import { EntityLayer } from '@/components/EntityLayer'
-import { ANIMALS, AnimalType, FACTORIES, FACTORY_H, FACTORY_TOTAL_H, FACTORY_W, FLOTER_TIME, GOAL_INFO, isAnimal, LEVELS, MAX_FACTORY_LEVEL, nextBatchSize, nextUpgradeCost, PRODUCTS, ProductType, TRIP_TIME, UPGRADE_GAP, UPGRADE_H, WAREHOUSE_CAPACITY } from '@/engine/config'
+import {
+    ANIMALS, AnimalType, FACTORIES, FACTORY_H, FACTORY_TOTAL_H, FACTORY_W, FLOTER_TIME, GOAL_INFO, isAnimal,
+    LEVELS, MAX_BUILDING_LEVEL, MAX_FACTORY_LEVEL, nextBatchSize, nextTruckCost, nextUpgradeCost, nextWarehouseCost, PRODUCTS, ProductType, truckCapacity, UPGRADE_GAP, UPGRADE_H,
+    UPGRADE_W,
+    warehouseCapacity
+} from '@/engine/config'
 import { Entity } from '@/engine/types'
 import { useGameLoop } from '@/hooks/useGameLoop'
 import { useProgress } from '@/save/ProgressContext'
@@ -33,8 +38,9 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     const [introOpen, setIntroOpen] = useState(true)
 
     const {
-        engine, money, ground, warehouse, used, truck, factories, goals,
-        levelTime, levelCompleted, targetTime, counts, subscribe
+        engine, subscribe, money, ground, warehouse, used, truck, factories,
+        goals, levelTime, levelCompleted, targetTime, counts,
+        warehouseLevel, truckLevel, capacity
     } = useGameLoop(menuOpen || panelOpen || showBaner || introOpen, levelIndex)
 
     const router = useRouter()
@@ -60,11 +66,20 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
     const canSend = truck.status === "waiting" && cargoUsed > 0
 
-    const progress = truck.status === "away" ? (1 - truck.timeLeft / TRIP_TIME) : 0
+    const progress = truck.status === "away" ? (1 - truck.timeLeft / truck.tripTime) : 0
     const goingToCity = progress < 0.5
     const stripPos = getStripPos(progress)
 
     const stars = levelTime <= targetTime ? 2 : 1
+
+    const whCost = nextWarehouseCost(warehouseLevel)
+    const whNext = whCost === null ? null : warehouseCapacity(warehouseLevel + 1)
+    const canUpWh = whCost !== null && money >= whCost
+
+    const trCost = nextTruckCost(truckLevel);
+    const trNext = trCost === null ? null : truckCapacity(truckLevel + 1);
+    const truckAway = truck.status === "away";
+    const canUpTr = trCost !== null && !truckAway && money >= trCost;
 
     const handleCollect = useCallback((id: number, type: Entity["type"]) => {
         const ok = engine.collect(id)
@@ -122,6 +137,44 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
         const t = setTimeout(() => setShowBanner(true), 800)
         return () => clearTimeout(t)
     }, [levelCompleted])
+
+
+    // ***********************************************
+    // *********   Upgarde Pills    ******************
+    // ***********************************************
+    function UpgradePill({ cost, next, active, onPress, note }: {
+        cost: number | null
+        next: string | number | null
+        active: boolean
+        onPress: () => void
+        note?: string
+    }) {
+        const max = cost === null
+        return (
+            <Pressable
+                onPress={onPress}
+                disabled={max}
+                style={{
+                    width: UPGRADE_W, height: UPGRADE_H, borderRadius: 10,
+                    alignItems: "center", justifyContent: "center",
+                    backgroundColor: max ? "#9e9e9e" : "#4caf50",
+                    opacity: max || active ? 1 : 0.45,
+                    display: max ? "none" : "flex"
+                }}
+            >
+                {note ? (
+                    <Text style={{ fontSize: 10, fontWeight: "bold", color: "white" }}>{note}</Text>
+                ) : (
+                    <Text style={{ fontSize: 11 }}>⬆️  <Text style={{ fontSize: 10, color: "white" }}>🪙{cost}</Text></Text>
+                )}
+            </Pressable>
+        )
+    }
+
+
+    // ***********************************************
+    // *********   Game Screen    ********************
+    // ***********************************************
 
     return (
         <View style={{ flex: 1, backgroundColor: '#4e8f3a' }}>
@@ -221,19 +274,34 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 const progress = f.processing ? 1 - f.timeLeft / cfg.processTime : 0;
                 const canAfford = money >= cfg.price;
 
-                const upCost = nextUpgradeCost(f.type, f.level);   // null at max level
+                const upCost = nextUpgradeCost(f.type, f.level);
                 const upBatch = nextBatchSize(f.type, f.level);
-                const canUpgrade = upCost !== null && money >= upCost;
 
                 return (
                     <View
                         key={f.type}
-                        style={{ position: "absolute", left: rect.x, top: rect.y, width: FACTORY_W, height: FACTORY_TOTAL_H }}
+                        style={{
+                            position: "absolute",
+                            left: rect.x - UPGRADE_W - UPGRADE_GAP, top: rect.y,
+                            width: UPGRADE_W + UPGRADE_GAP + FACTORY_W, height: FACTORY_H
+                        }}
                     >
+                        {f.owned && (
+                            <View style={{ position: "absolute", left: 0, top: (FACTORY_H - UPGRADE_H) / 2 }}>
+                                <UpgradePill
+                                    cost={upCost}
+                                    next={upBatch}
+                                    active={upCost !== null && money >= upCost}
+                                    onPress={() => engine.upgradeFactory(f.type)}
+                                />
+                            </View>
+                        )}
+
                         <Pressable
                             onPress={() => (f.owned ? engine.tapFactory(f.type) : engine.buyFactory(f.type))}
                             style={{
-                                height: FACTORY_H,
+                                position: "absolute", left: UPGRADE_W + UPGRADE_GAP, top: 0,
+                                width: FACTORY_W, height: FACTORY_H,
                                 backgroundColor: f.owned ? "#ffe0b2" : "#bdbdbd",
                                 borderRadius: 10, borderWidth: 3,
                                 borderColor: f.owned ? "#e65100" : "#757575",
@@ -242,34 +310,15 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             }}
                         >
                             <Text style={{ fontSize: 26 }}>{cfg.emoji}</Text>
+
                             {f.owned ? (
-                                <Text style={{ fontSize: 10, fontWeight: "bold" }}>
-                                    Lv {f.level}/{MAX_FACTORY_LEVEL}
-                                </Text>
+                                <Text style={{ fontSize: 10, fontWeight: "bold" }}>Lv {f.level}/{MAX_FACTORY_LEVEL}</Text>
                             ) : (
                                 <Text style={{ fontSize: 11, fontWeight: "bold" }}>💰 {cfg.price}</Text>
                             )}
                         </Pressable>
 
-                        {/* **** Upgrade Pill ********* */}
-                        {f.owned && (upCost !== null) && (
-                            <Pressable
-                                onPress={() => engine.upgradeFactory(f.type)}
-                                disabled={upCost === null}
-                                style={{
-                                    marginTop: UPGRADE_GAP, height: UPGRADE_H, borderRadius: 6,
-                                    alignItems: "center", justifyContent: "center",
-                                    backgroundColor: upCost === null ? "#9e9e9e" : "#4caf50",
-                                    opacity: upCost === null || canUpgrade ? 1 : 0.45,
-                                }}
-                            >
-                                <Text style={{ fontSize: 10, fontWeight: "bold", color: "white" }}>
-                                    {upCost === null ? "MAX" : `⬆️  🪙${upCost}`}
-                                </Text>
-                            </Pressable>
-                        )}
-
-                        {/* ****** Progress Bar ********  */}
+                        {/* ***** Processing Bar ********** */}
                         {f.owned && f.processing && (
                             <View
                                 pointerEvents="none"
@@ -296,41 +345,71 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
 
             {/* ******** Warehouse and Truck **************** */}
-            <View
-                pointerEvents="box-none"
-                style={{
-                    position: "absolute",
-                    left: Math.max(8, ground.x - 120),
-                    top: (ground.y + 35), width: 100, height: ground.h,
-                    justifyContent: "center",
-                    alignItems: "center", gap: 12,
-                }}
-            >
-                {/* warehouse (top) */}
-                <Pressable
-                    onPress={() => setPanelOpen(true)}
-                    style={{
-                        alignItems: "center", backgroundColor: "#a1887f",
-                        borderRadius: 10, borderWidth: 3, borderColor: "#5d4037",
-                        paddingHorizontal: 16, paddingVertical: 4,
-                    }}
-                >
-                    <Text style={{ fontSize: 52 }}>🏠</Text>
-                    <Text
+            {(() => {
+                const cx = ground.x + ground.w / 2;
+                return (
+                    <View
+                        pointerEvents="box-none"
                         style={{
-                            fontSize: 12, fontWeight: "bold",
-                            color: used >= WAREHOUSE_CAPACITY ? "#ffcdd2" : "white",
+                            position: "absolute", left: cx - 210, width: 460, bottom: 2,
+                            flexDirection: "row", alignItems: "center",
                         }}
                     >
-                        {used}/{WAREHOUSE_CAPACITY}
-                    </Text>
-                </Pressable>
+                        {/* ****** Upgarade pill and Truck ****** */}
+                        <View style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 6 }}>
+                            <UpgradePill
+                                cost={trCost}
+                                next={trNext}
+                                active={canUpTr}
+                                note={truckAway ? "away" : undefined}
+                                onPress={() => engine.upgradeTruck()}
+                            />
+                            <View style={{ width: 64, height: 65, alignItems: "center", justifyContent: "center" }} pointerEvents="none">
+                                {truck.status === "waiting" && <Text style={{ fontSize: 52 }}>🚚</Text>}
+                            </View>
+                        </View>
 
-                {/* parked truck (below): fixed-size slot, empty while away */}
-                <View style={{ height: 64, justifyContent: "center" }} pointerEvents="none">
-                    {truck.status === "waiting" && <Text style={{ fontSize: 48 }}>🚚</Text>}
-                </View>
-            </View>
+                        {/* ****** Warehouse ******** */}
+                        <Pressable
+                            onPress={() => setPanelOpen(true)}
+                            style={{
+                                marginHorizontal: 8, flexDirection: "row", alignItems: "center", gap: 0
+                            }}
+                        >
+                            <View style={{ alignItems: "center" }}>
+                                <Text style={{ fontSize: 68 }}>🏠</Text>
+                            </View>
+
+                            {/* ****** Fill Bar ******* */}
+                            <View
+                                style={{
+                                    width: 12, height: 56, backgroundColor: "#efebe9", borderRadius: 6,
+                                    borderWidth: 1, borderColor: "#5d4037",
+                                    justifyContent: "flex-end", overflow: "hidden",
+                                }}
+                            >
+                                <View
+                                    style={{
+                                        width: "100%",
+                                        height: `${Math.min(used / capacity, 1) * 100}%`,
+                                        backgroundColor: used / capacity >= 0.9 ? "#e53935" : used / capacity >= 0.6 ? "#ffb300" : "#4caf50",
+                                    }}
+                                />
+                            </View>
+                        </Pressable>
+
+                        {/* ***** Warehouse Upgarde Pill ****** */}
+                        <View style={{ flex: 1, flexDirection: "row", justifyContent: "flex-start" }}>
+                            <UpgradePill
+                                cost={whCost}
+                                next={whNext}
+                                active={canUpWh}
+                                onPress={() => engine.upgradeWarehouse()}
+                            />
+                        </View>
+                    </View>
+                );
+            })()}
 
 
             {/* ***************** goals ************** */}
@@ -616,7 +695,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                         ))}
 
                         <Text style={{ fontSize: 13, textAlign: "center" }}>
-                            ⏱️ Finish within <Text style={{fontWeight:"bold"}}>{formatTime(level.targetTime)}</Text> for the bonus star
+                            ⏱️ Finish within <Text style={{ fontWeight: "bold" }}>{formatTime(level.targetTime)}</Text> for the bonus star
                         </Text>
 
                         <Pressable

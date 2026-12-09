@@ -1,6 +1,12 @@
 
-import { use } from "react";
-import { ANIMALS, PRODUCTS, ProductType, WAREHOUSE_CAPACITY, TRUCK_CAPACITY, TRIP_TIME, FLOTER_TIME, START_MONEY, LEVELS, GoalType, emptyStock, AnimalType, isAnimal, isProduct, FACTORY_ORDER, FactoryType, FACTORY_W, FACTORY_GAP, FACTORY_H, FACTORIES, batchSize, OUTPUT_SPREAD, MAX_FACTORY_LEVEL, nextUpgradeCost } from "./config";
+import {
+    ANIMALS, PRODUCTS, ProductType, FLOTER_TIME, START_MONEY, LEVELS, GoalType, emptyStock, AnimalType,
+    isAnimal, isProduct, FACTORY_ORDER, FactoryType, FACTORY_W, FACTORY_GAP, FACTORY_H, FACTORIES,
+    batchSize, OUTPUT_SPREAD, MAX_FACTORY_LEVEL, nextUpgradeCost, warehouseCapacity, truckCapacity,
+    truckTripTime, MAX_BUILDING_LEVEL, nextWarehouseCost, nextTruckCost,
+    FACTORY_SIDE_GAP,
+    FACTORY_TOP_MIN
+} from "./config";
 import { Entity, FactoryState, Floater, GoalState, Truck } from "./types";
 
 export class Engine {
@@ -14,15 +20,18 @@ export class Engine {
     ground = { x: 0, y: 0, w: 0, h: 0 }
 
     warehouse: Record<ProductType, number> = emptyStock()
-    capacity = WAREHOUSE_CAPACITY
-
     truck: Truck = {
         status: "waiting",
         cargo: emptyStock(),
         timeLeft: 0,
         pendingMoney: 0,
-        capacity: TRUCK_CAPACITY
+        capacity: truckCapacity(1),
+        tripTime: truckTripTime(1)
     }
+
+    warehouseLevel = 1
+    truckLevel = 1
+    capacity = warehouseCapacity(1)
 
     floaters: Floater[] = []
 
@@ -69,13 +78,14 @@ export class Engine {
     }
 
     factoryRect(type: FactoryType) {
-        const count = this.factories.length
+        const n = this.factories.length
         const index = this.factories.findIndex(f => f.type === type)
-        const totalW = count * FACTORY_W + (count - 1) * FACTORY_GAP
+        const totalH = n * FACTORY_H + (n - 1) * FACTORY_GAP
         const g = this.ground
+        const top = Math.max(FACTORY_TOP_MIN, g.y + g.h / 2 - totalH / 2)
         return {
-            x: g.x + g.w / 2 - totalW / 2 + index * (FACTORY_W + FACTORY_GAP),
-            y: g.y + g.h + 2,
+            x: g.x - FACTORY_W - FACTORY_SIDE_GAP,
+            y: top + index * (FACTORY_H + FACTORY_GAP),
             w: FACTORY_W,
             h: FACTORY_H
         }
@@ -107,6 +117,32 @@ export class Engine {
         return true
     }
 
+    upgradeWarehouse(): boolean {
+        if (this.warehouseLevel >= MAX_BUILDING_LEVEL) return false
+
+        const cost = nextWarehouseCost(this.warehouseLevel)
+        if (cost === null || this.money < cost) return false
+
+        this.money -= cost
+        this.warehouseLevel += 1
+        this.capacity = warehouseCapacity(this.warehouseLevel)
+        return true
+    }
+
+    upgradeTruck(): boolean {
+        if (this.truck.status !== "waiting") return false
+        if (this.truckLevel >= MAX_BUILDING_LEVEL) return false
+
+        const cost = nextTruckCost(this.truckLevel)
+        if (cost === null || this.money < cost) return false
+
+        this.money -= cost
+        this.truckLevel += 1
+        this.truck.capacity = truckCapacity(this.truckLevel)
+        this.truck.tripTime = truckTripTime(this.truckLevel)
+        return true
+    }
+
     tapFactory(type: FactoryType): boolean {
         const f = this.factories.find(x => x.type === type)
         if (!f || !f.owned || f.processing) return false
@@ -134,14 +170,14 @@ export class Engine {
 
             const cfg = FACTORIES[f.type]
             const rect = this.factoryRect(f.type)
-            const cx = rect.x + rect.w / 2 - this.spriteSize / 2
+            const g = this.ground
 
             for (let i = 0; i < f.batch; i++) {
                 this.entities.push({
                     id: this.nextId++,
                     type: cfg.output,
-                    x: cx + (i - (f.batch - 1) / 2) * OUTPUT_SPREAD,
-                    y: rect.y - this.spriteSize - 4,
+                    x: g.x + 6 + (i % 3) * OUTPUT_SPREAD,
+                    y: rect.y + 4 + Math.floor(i / 3) * (this.spriteSize + 2),
                     vx: 0,
                     vy: 0,
                     timer: PRODUCTS[cfg.output].spoilTime,
@@ -200,10 +236,10 @@ export class Engine {
         this.height = height
 
         const w = width * 0.5
-        const h = height * 0.58
+        const h = height * 0.62
         this.ground = {
-            x: (width - w) / 2 + 22,
-            y: (height - h) / 2 - 16,
+            x: (width - w) / 2 + 32,
+            y: (height - h) / 2 - 12,
             w,
             h
         }
@@ -299,7 +335,7 @@ export class Engine {
             this.truck.cargo[key as ProductType] = 0
         }
         this.truck.status = "away"
-        this.truck.timeLeft = TRIP_TIME
+        this.truck.timeLeft = this.truck.tripTime
         return true
     }
 
@@ -468,13 +504,17 @@ export class Engine {
         this.time = 0
         this.nextId = 1
         this.warehouse = emptyStock()
+        this.capacity = warehouseCapacity(1)
         this.truck = {
             status: "waiting",
             cargo: emptyStock(),
             timeLeft: 0,
             pendingMoney: 0,
-            capacity: TRUCK_CAPACITY
+            capacity: truckCapacity(1),
+            tripTime: truckTripTime(1)
         }
+        this.warehouseLevel = 1
+        this.truckLevel = 1
         this.factories = this.buildFactories()
         this.spawnStartAnimals()
 

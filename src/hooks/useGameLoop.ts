@@ -41,7 +41,10 @@ export function useGameLoop(paused: boolean, levelIndex = 0) {
         },
         levelTime: engine.levelTime,
         levelCompleted: engine.levelComplete,
-        targetTime: engine.targetTime
+        targetTime: engine.targetTime,
+        warehouseLevel: engine.warehouseLevel,
+        truckLevel: engine.truckLevel,
+        capacity: engine.capacity,
     })
 
     const [hud, setHud] = useState(makeHud)

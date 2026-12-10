@@ -1,4 +1,4 @@
-import { pauseMusic, play, resumeMusic, startMusic, stopMusic } from '@/audio/audioManager'
+import { pauseMusic, play, playMusic, resumeMusic } from '@/audio/audioManager'
 import { EntityLayer } from '@/components/EntityLayer'
 import { SettingsPanel } from '@/components/SettingPanel'
 import {
@@ -142,8 +142,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
     // *********** start or stop music ******************
     useEffect(() => {
-        startMusic();
-        return () => stopMusic();
+        playMusic("game")
     }, []);
 
     // ******* Pause and resume music ************
@@ -162,7 +161,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
         }
         const t = setTimeout(() => {
             setShowBanner(true)
-            stopMusic()
+            pauseMusic()
         }, 800)
         return () => clearTimeout(t)
     }, [levelCompleted])
@@ -207,8 +206,6 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
     return (
         <View style={{ flex: 1, backgroundColor: '#4e8f3a' }}>
-
-            <StatusBar hidden />
 
             {/* ********* ground *********** */}
             <View

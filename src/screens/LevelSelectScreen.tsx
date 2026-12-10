@@ -1,100 +1,108 @@
+
 import { play } from '@/audio/audioManager'
-import { SOUND_DEFS, SoundName } from '@/audio/sounds'
-import { SettingsPanel } from '@/components/SettingPanel'
+import { useMenuMusic } from '@/audio/useMenuMusic'
 import { LEVELS } from '@/engine/config'
 import { getStars, isUnlocked } from '@/save/progress'
 import { useProgress } from '@/save/ProgressContext'
 import { useRouter } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
-import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+
+const BG = require("../../assets/images/level-select.jpeg")
 
 export default function LevelSelectScreen() {
+
+    useMenuMusic()
+
     const router = useRouter()
     const { save, resetProgress } = useProgress()
-    const [showSettings, setShowSettings] = useState(false);
+    const { width } = useWindowDimensions();
+    const imgH = width * 9 / 16;
 
     return (
-        <View style={{
-            flex: 1, backgroundColor: "#4e8f3a", alignItems: "center",
-            justifyContent: "center", gap: 16
-        }}>
+        <View style={{ flex: 1, backgroundColor: "#87ceeb" }}>
+            <Image
+                source={BG}
+                resizeMode="stretch"
+                blurRadius={6}
+                style={{ position: "absolute", left: 0, top: -20, width: (width + 40), height: imgH }}
+            />
 
-            <StatusBar hidden />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.15)" }]} />
 
-            <Text style={{ fontSize: 26, fontWeight: "bold", color: "#fff" }}>
-                Select Level
-            </Text>
-
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center", maxWidth: 520 }}>
-                {LEVELS.map(level => {
-                    const unlocked = isUnlocked(save, level.id)
-                    const stars = getStars(save, level.id)
-
-                    return (
-                        <Pressable
-                            key={level.id}
-                            disabled={!unlocked}
-                            onPress={() => router.push(`../play/${level.id}`)}
-                            style={{
-                                width: 90, height: 100, borderRadius: 14,
-                                backgroundColor: unlocked ? "#fff8e1" : "#9e9e9e",
-                                borderWidth: 3, borderColor: unlocked ? "#ffb300" : "#757575",
-                                alignItems: "center", justifyContent: "center", gap: 4,
-                                opacity: unlocked ? 1 : 0.7
-                            }}
-                        >
-                            {unlocked ? (
-                                <>
-                                    <Text style={{ fontSize: 28, fontWeight: "bold" }}>{level.id}</Text>
-                                    <Text style={{ fontSize: 14 }}>
-                                        {"⭐".repeat(stars)}{"☆".repeat(2 - stars)}
-                                    </Text>
-                                </>
-                            ) : (
-                                <Text style={{ fontSize: 32 }}>🔒</Text>
-                            )}
-                        </Pressable>
-                    )
-                })}
-            </View>
-
-            <Pressable
-                onPress={() => {
-                    setShowSettings(true)
-                    play("buttonClick")
-                }}
-                style={{ position: "absolute", top: 12, right: 12, padding: 8 }}
-            >
-                <Text style={{ fontSize: 26 }}>⚙️</Text>
-            </Pressable>
-
-            {showSettings && (
-                <Pressable
-                    onPress={() => setShowSettings(false)}
+            {/* ******** Level select panel ************* */}
+            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 14 }}>
+                <Text
                     style={{
-                        position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
-                        backgroundColor: "rgba(0,0,0,0.5)", alignItems: "center", justifyContent: "center",
+                        fontSize: 28, fontWeight: "bold", color: "#fff3d6",
+                        textShadowColor: "#5d4037", textShadowRadius: 6,
+                        textShadowOffset: { width: 0, height: 2 },
                     }}
                 >
-                    <Pressable
-                        onPress={() => { }}
-                        style={{ width: 260, backgroundColor: "#fff8e1", borderRadius: 14, padding: 14, gap: 10 }}
-                    >
-                        <Text style={{ fontSize: 18, fontWeight: "bold", textAlign: "center" }}>Settings</Text>
-                        <SettingsPanel />
-                        <Pressable
-                            onPress={() => {
-                                setShowSettings(false)
-                                play("buttonClick")
-                            }}
-                            style={{ backgroundColor: "#4caf50", borderRadius: 10, padding: 10, alignItems: "center" }}
-                        >
-                            <Text style={{ color: "white", fontWeight: "bold" }}>Close</Text>
-                        </Pressable>
-                    </Pressable>
-                </Pressable>
-            )}
+                    Select level
+                </Text>
+
+                <View
+                    style={{
+                        flexDirection: "row", flexWrap: "wrap", gap: 12,
+                        justifyContent: "center", maxWidth: 560,
+                    }}
+                >
+                    {LEVELS.map(level => {
+                        const unlocked = isUnlocked(save, level.id);
+                        const stars = getStars(save, level.id);
+
+                        return (
+                            <Pressable
+                                key={level.id}
+                                disabled={!unlocked}
+                                onPress={() => {
+                                    play("buttonClick")
+                                    router.push(`/play/${level.id}`)
+                                }}
+                                style={{
+                                    width: 84, height: 92, borderRadius: 16,
+                                    borderWidth: 4,
+                                    borderColor: unlocked ? "#8d5a2b" : "#6b6258",
+                                    backgroundColor: unlocked ? "#fff3d6" : "#b8b0a2",
+                                    alignItems: "center", justifyContent: "center", gap: 2,
+                                    opacity: unlocked ? 1 : 0.85,
+                                }}
+                            >
+                                {unlocked ? (
+                                    <>
+                                        <Text style={{ fontSize: 30, fontWeight: "bold", color: "#c62828" }}>
+                                            {level.id}
+                                        </Text>
+                                        <Text style={{ fontSize: 14, color: "#f9a825" }}>
+                                            {"★".repeat(stars)}
+                                            <Text style={{ color: "#c9b99a" }}>{"★".repeat(2 - stars)}</Text>
+                                        </Text>
+                                    </>
+                                ) : (
+                                    <Text style={{ fontSize: 30 }}>🔒</Text>
+                                )}
+                            </Pressable>
+                        );
+                    })}
+                </View>
+            </View>
+
+            {/* ******* Back button ********* */}
+            <Pressable
+                onPress={() => {
+                    play("buttonClick")
+                    router.back()
+                }}
+                style={{
+                    position: "absolute", left: 18, bottom: 14,
+                    flexDirection: "row", alignItems: "center", gap: 6,
+                    backgroundColor: "#fff3d6", borderRadius: 14,
+                    borderWidth: 3, borderColor: "#5d4037",
+                    paddingHorizontal: 16, paddingVertical: 8
+                }}
+            >
+                <Text style={{ fontSize: 15, fontWeight: "bold", color: "#5d4037" }}>Back</Text>
+            </Pressable>
 
             {__DEV__ && (
                 <Pressable

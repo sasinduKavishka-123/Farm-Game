@@ -1,5 +1,5 @@
 
-import { startMusic } from "@/audio/audioManager";
+import { playMusic } from "@/audio/audioManager";
 import {
     ANIMALS, PRODUCTS, ProductType, FLOTER_TIME, START_MONEY, LEVELS, GoalType, emptyStock, AnimalType,
     isAnimal, isProduct, FACTORY_ORDER, FactoryType, FACTORY_W, FACTORY_GAP, FACTORY_H, FACTORIES,
@@ -542,6 +542,6 @@ export class Engine {
         this.goals = this.buildGoals()
 
         this.events = []
-        startMusic()
+        playMusic("game")
     }
 }

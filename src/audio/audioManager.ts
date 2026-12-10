@@ -8,11 +8,16 @@ const lastPlayed: Partial<Record<SoundName, number>> = {}
 let ready = false
 let soundOn = true
 
-const MUSIC_VOLUM = 0.35
+export type MusicTrack = "menu" | "game"
 
-let music: AudioPlayer | null = null;
-let musicOn = true;
-let musicWanted = false;
+const TRACKS = {
+    menu: { file: require("../../assets/sounds/main_music.mp3"), volume: 0.5 },
+    game: { file: require("../../assets/sounds/music.mp3"), volume: 0.3 }
+}
+
+const players: Partial<Record<MusicTrack, AudioPlayer>> = {}
+let current: MusicTrack | null = null
+let musicOn = true
 
 export async function initAudio() {
     if (ready) return
@@ -63,52 +68,49 @@ export function setSoundEnabled(on: boolean) {
     soundOn = on
 }
 
-function getMusic() {
-    if (!music) {
-        music = createAudioPlayer(require("../../assets/sounds/music.mp3"))
-        music.loop = true
-        music.volume = MUSIC_VOLUM
+function getPlayer(track: MusicTrack) {
+    let p = players[track]
+    if (!p) {
+        p = createAudioPlayer(TRACKS[track].file)
+        p.loop = true
+        p.volume = TRACKS[track].volume
+        players[track] = p
     }
-    return music
+    return p
 }
 
-export function startMusic() {
-    musicWanted = true
+export function playMusic(track: MusicTrack) {
+    if (current && current !== track) {
+        try {
+            const old = players[current]
+            old?.pause()
+            old?.seekTo(0)
+        } catch { }
+    }
+    current = track
     if (!musicOn) return
+
     try {
-        const m = getMusic()
-        if (!m.playing) m.play()
-    }
-    catch { }
+        const p = getPlayer(track)
+        if (!p.playing) p.play()
+    } catch { }
 }
 
-export function stopMusic() {
-    musicWanted = false
-    try {
-        if (music) {
-            music.pause()
-            music.seekTo(0)
-        }
-    }
-    catch { }
-}
-
-export function pauseMusic() {
-    try {
-        music?.pause()
-    }
-    catch { }
-}
-
-export function resumeMusic(){
-    if(!musicWanted || !musicOn) return
+export function pauseMusic(){
     try{
-        getMusic().play()
+        if(current) players[current]?.pause()
     }catch{}
 }
 
-export function setMusicEnabled(on: boolean){
-    musicOn = on
-    if(!on) pauseMusic()
-    else resumeMusic()
+export function resumeMusic(){
+    if(!current || !musicOn) return
+    try{
+        getPlayer(current).play()
+    }catch{}
+}
+
+export function setMusicEnabled(on: boolean) {
+  musicOn = on;
+  if (!on) pauseMusic();
+  else resumeMusic();
 }

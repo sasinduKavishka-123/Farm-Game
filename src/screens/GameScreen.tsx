@@ -15,7 +15,7 @@ import { useProgress } from '@/save/ProgressContext'
 import { useRouter } from 'expo-router'
 import { StatusBar } from "expo-status-bar"
 import { useCallback, useEffect, useState } from 'react'
-import { AppState, Pressable, Text, View } from 'react-native'
+import { AppState, Image, Pressable, Text, View } from 'react-native'
 
 
 // *********** Helpers **************
@@ -202,6 +202,17 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     return (
         <View style={{ flex: 1, backgroundColor: '#4e8f3a' }}>
 
+            <Image
+                source={require("../../assets/images/game.jpeg")}
+                resizeMode="stretch"
+                style={{
+                    position: "absolute",
+                    left: -8, top: -10,
+                    width: (engine.width + 50),
+                    height: engine.width * 9 / 16 - 60
+                }}
+            />
+
             {/* ********* ground *********** */}
             <View
                 style={{
@@ -210,9 +221,9 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                     top: ground.y,
                     width: ground.w,
                     height: ground.h,
-                    backgroundColor: "#8bc34a",
-                    borderWidth: 3,
-                    borderColor: "#5d4037",
+                    // backgroundColor: "#8bc34a",
+                    // borderWidth: 3,
+                    // borderColor: "#5d4037",
                     borderRadius: 12
                 }}
             />
@@ -248,6 +259,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 alignItems: "center", gap: 8
             }}
             >
+
                 <View
                     style={{
                         backgroundColor: "#fff8e1", borderRadius: 10,
@@ -259,25 +271,34 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 <View
                     style={{
                         width: STRIP_W + 56, height: 44, backgroundColor: "#fff8e1",
-                        borderRadius: 10, paddingHorizontal: 4, justifyContent: "center"
+                        borderRadius: 10, paddingHorizontal: 4, justifyContent: "center",
+                        overflow: "hidden"
                     }}
                 >
-                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                        <Text style={{ fontSize: 20 }}>🏡</Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between",paddingHorizontal:20 }}>
 
                         <View style={{ width: STRIP_W, height: 28, justifyContent: "flex-end" }}>
-                            <View style={{ height: 3, backgroundColor: "#bdbdbd", borderRadius: 2 }} />
+                            <View style={{ height: 3, borderRadius: 2 }} />
                             {truck.status === "away" && (
                                 <Text style={{
                                     position: "absolute", left: stripPos * (STRIP_W - STRIP_TRUCK_W),
-                                    fontSize: 22, transform: [{ scaleX: goingToCity ? -1 : 1 }]
+                                    fontSize: 22, transform: [{ scaleX: goingToCity ? -1 : 1 }],
+                                    zIndex:2
                                 }}>
                                     🚚
                                 </Text>
                             )}
                         </View>
 
-                        <Text style={{ fontSize: 20 }}>🏢</Text>
+                        <Image
+                            source={require("../../assets/images/road.jpeg")}
+                            resizeMode="stretch"
+                            style={{
+                                position: "absolute",
+                                top: 0, left: 0, width: "130%", height: "150%"
+                            }}
+                        />
+
                     </View>
 
                     <Text style={{ fontSize: 10, textAlign: "center" }}>
@@ -410,12 +431,15 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                 play("buttonClick")
                             }}
                             style={{
-                                marginHorizontal: 8, flexDirection: "row", alignItems: "center", gap: 0
+                                width: 72 * 1.5, height: 72 * 1.2,
+                                marginHorizontal: 8, flexDirection: "row-reverse",
+                                alignItems: "center", gap: 0,
+                                // backgroundColor: "rgba(0,0,0,0.3)"
                             }}
                         >
-                            <View style={{ alignItems: "center" }}>
-                                <Text style={{ fontSize: 68 }}>🏠</Text>
-                            </View>
+                            {/* <View style={{ alignItems: "center" }}>
+                                <Text style={{ fontSize: 72 }}>🏠</Text>
+                            </View> */}
 
                             {/* ****** Fill Bar ******* */}
                             <View

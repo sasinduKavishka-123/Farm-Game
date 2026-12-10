@@ -45,13 +45,13 @@ export class Engine {
 
     events: GameEvent[] = []
 
-    private emit(e: GameEvent){
+    private emit(e: GameEvent) {
         this.events.push(e)
     }
 
-    drainEvents(): GameEvent[]{
+    drainEvents(): GameEvent[] {
         const out = this.events
-        this.events=[]
+        this.events = []
         return out
     }
 
@@ -250,8 +250,8 @@ export class Engine {
         this.width = width
         this.height = height
 
-        const w = width * 0.5
-        const h = height * 0.62
+        const w = width * 0.5 - 10
+        const h = height * 0.62 - 20
         this.ground = {
             x: (width - w) / 2 + 30,
             y: (height - h) / 2 - 12,
@@ -269,8 +269,8 @@ export class Engine {
         }
     }
 
-    private sizeOf(e: Entity){
-        return isAnimal(e.type)? ANIMALS[e.type].size : this.spriteSize
+    private sizeOf(e: Entity) {
+        return isAnimal(e.type) ? ANIMALS[e.type].size : this.spriteSize
     }
 
     private clampToGround(e: Entity) {
@@ -412,13 +412,13 @@ export class Engine {
             age: 0
         })
 
-        if(announce) this.emit("buy")
+        if (announce) this.emit("buy")
     }
 
     // ********** Animal behavior ************
     private pickTarget(e: Entity, radius = 90) {
         const g = this.ground
-        const s = this.sizeOf(e)
+        const s = this.sizeOf(e) * 2
         const rx = e.x + (Math.random() * 2 - 1) * radius
         const ry = e.y + (Math.random() * 2 - 1) * radius
 

@@ -1,5 +1,5 @@
-import LevelSelectScreen from "@/screens/LevelSelectScreen"
+import HomeScreen from "@/screens/HomeScreen"
 
 export default function index() {
-  return <LevelSelectScreen/>
+  return <HomeScreen/>
 }

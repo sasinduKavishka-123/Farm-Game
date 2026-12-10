@@ -60,7 +60,10 @@ export default function LevelSelectScreen() {
             </View>
 
             <Pressable
-                onPress={() => setShowSettings(true)}
+                onPress={() => {
+                    setShowSettings(true)
+                    play("buttonClick")
+                }}
                 style={{ position: "absolute", top: 12, right: 12, padding: 8 }}
             >
                 <Text style={{ fontSize: 26 }}>⚙️</Text>
@@ -81,7 +84,10 @@ export default function LevelSelectScreen() {
                         <Text style={{ fontSize: 18, fontWeight: "bold", textAlign: "center" }}>Settings</Text>
                         <SettingsPanel />
                         <Pressable
-                            onPress={() => setShowSettings(false)}
+                            onPress={() => {
+                                setShowSettings(false)
+                                play("buttonClick")
+                            }}
                             style={{ backgroundColor: "#4caf50", borderRadius: 10, padding: 10, alignItems: "center" }}
                         >
                             <Text style={{ color: "white", fontWeight: "bold" }}>Close</Text>

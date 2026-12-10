@@ -98,6 +98,8 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
     const handleReset = () => {
         engine.reset()
+        play("buttonClick")
+
         setPanelOpen(false)
         setMenuOpen(false)
         setShowBanner(false)
@@ -106,6 +108,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
     const handleQuit = () => {
         setMenuOpen(false)
+        play("buttonClick")
         goToLevelSelect()
     }
 
@@ -122,7 +125,8 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
     }
 
     const goToLevelSelect = () => {
-        router.dismissTo("/")
+        // router.dismissTo("/levels")
+        router.back()
     }
 
     // ************ auto pause on background *************
@@ -318,7 +322,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                     next={upBatch}
                                     active={upCost !== null && money >= upCost}
                                     onPress={() => {
-                                        if(engine.upgradeFactory(f.type)) play("upgrade")
+                                        if (engine.upgradeFactory(f.type)) play("upgrade")
                                     }}
                                 />
                             </View>
@@ -327,12 +331,12 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                         <Pressable
                             // onPress={() => (f.owned ? engine.tapFactory(f.type) : engine.buyFactory(f.type))}
                             onPress={() => {
-                                if(f.owned){
+                                if (f.owned) {
                                     const ok = engine.tapFactory(f.type)
-                                    play(ok? "factoryStart":"error")
+                                    play(ok ? "factoryStart" : "error")
                                 }
-                                else{
-                                    if(engine.buyFactory(f.type)) play("buy")
+                                else {
+                                    if (engine.buyFactory(f.type)) play("buy")
                                 }
                             }}
                             style={{
@@ -631,7 +635,10 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                         <SettingsPanel />
 
                         <Pressable
-                            onPress={() => { setMenuOpen(false) }}
+                            onPress={() => {
+                                play("buttonClick")
+                                setMenuOpen(false)
+                            }}
                             style={{ backgroundColor: "#4caf50", borderRadius: 10, padding: 10, alignItems: "center" }}
                         >
                             <Text style={{ color: "#fff", fontWeight: "bold" }}>Resume</Text>

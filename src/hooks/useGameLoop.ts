@@ -52,6 +52,7 @@ export function useGameLoop(paused: boolean, levelIndex = 0) {
 
     useEffect(() => {
         engine.setScreen(width, height)
+        console.log("w:"+ width, "h :"+ height)
         setHud(makeHud())
     }, [engine, width, height])
 

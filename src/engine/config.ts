@@ -11,19 +11,19 @@ export type ProductType = keyof typeof PRODUCTS
 
 export const ANIMALS = {
     chicken: {
-        price: 50, max: 10, emoji: "🐔", product: "egg" as ProductType,
+        price: 50, max: 10, emoji: "🦃", product: "egg" as ProductType,
         productTime: 5, speedMin: 30, speedMax: 50, wanderRadius: 90,
-        flip: 1
+        flip: 1, size: 32
     },
     sheep: {
         price: 200, max: 6, emoji: "🐑", product: "wool" as ProductType,
         productTime: 10, speedMin: 25, speedMax: 40, wanderRadius: 80,
-        flip: 1
+        flip: 1, size: 38
     },
     cow: {
         price: 500, max: 6, emoji: "🐄", product: "milk" as ProductType,
         productTime: 15, speedMin: 20, speedMax: 40, wanderRadius: 70,
-        flip: 1
+        flip: 1, size: 48
     }
 } as const
 
@@ -113,22 +113,22 @@ export const TRUCK_UPGRADES = {
 }
 
 const clampLevel = (level: number) =>
-  Math.min(Math.max(level, 1), MAX_BUILDING_LEVEL);
+    Math.min(Math.max(level, 1), MAX_BUILDING_LEVEL);
 
 export const warehouseCapacity = (level: number) =>
-  WAREHOUSE_UPGRADES.capacity[clampLevel(level) - 1];
+    WAREHOUSE_UPGRADES.capacity[clampLevel(level) - 1];
 
 export const truckCapacity = (level: number) =>
-  TRUCK_UPGRADES.capacity[clampLevel(level) - 1];
+    TRUCK_UPGRADES.capacity[clampLevel(level) - 1];
 
 export const truckTripTime = (level: number) =>
-  TRUCK_UPGRADES.tripTime[clampLevel(level) - 1];
+    TRUCK_UPGRADES.tripTime[clampLevel(level) - 1];
 
 export const nextWarehouseCost = (level: number): number | null =>
-  level >= MAX_BUILDING_LEVEL ? null : WAREHOUSE_UPGRADES.upgradeCost[level - 1];
+    level >= MAX_BUILDING_LEVEL ? null : WAREHOUSE_UPGRADES.upgradeCost[level - 1];
 
 export const nextTruckCost = (level: number): number | null =>
-  level >= MAX_BUILDING_LEVEL ? null : TRUCK_UPGRADES.upgradeCost[level - 1];
+    level >= MAX_BUILDING_LEVEL ? null : TRUCK_UPGRADES.upgradeCost[level - 1];
 
 export const FLOTER_TIME = 1.2
 
@@ -147,7 +147,7 @@ export const GOAL_INFO: Record<GoalType, { emoji: string }> = {
     bread: { emoji: "🍞" },
     tshirt: { emoji: "👕" },
     cheese: { emoji: "🧀" },
-    chickens: { emoji: "🐔" },
+    chickens: { emoji: "🦃" },
     sheeps: { emoji: "🐑" },
     cows: { emoji: "🐄" },
     money: { emoji: "🪙" }

@@ -32,17 +32,18 @@ type Props = {
     bobPhase: number
     age: number
     onCollect: (id: number, type: Entity["type"]) => void
+    size: number
 }
 
 export const EntityView = memo(function EntityView({
-    id, type, x, y, dir, walking, time, bobPhase, age, onCollect
+    id, type, x, y, dir, walking, time, bobPhase, age, onCollect, size
 }: Props) {
     const animal = isAnimal(type)
     const popping = age < POP_TIME
     const scale = popping ? getPopScale(age) : 1
     const drop = popping && animal ? getDropOffset(age) : 0
     const bob = walking
-        ? -Math.abs(Math.sin(time * BOB_SPEED + bobPhase)) * BOB_HEIGHT
+        ? -Math.abs(Math.sin(time * BOB_SPEED + bobPhase)) * BOB_HEIGHT * (size / 32)
         : 0
     const emoji = animal ? ANIMALS[type].emoji : PRODUCTS[type].emoji
 
@@ -53,7 +54,7 @@ export const EntityView = memo(function EntityView({
         >
             <Text
                 style={{
-                    fontSize: 32, transform: [{ scale }, { scaleX: dir === 1 ? -1 : 1 }]
+                    fontSize: size, transform: [{ scale }, { scaleX: dir === 1 ? -1 : 1 }]
                 }}
             >
                 {emoji}

@@ -253,7 +253,7 @@ export class Engine {
         const w = width * 0.5
         const h = height * 0.62
         this.ground = {
-            x: (width - w) / 2 + 32,
+            x: (width - w) / 2 + 30,
             y: (height - h) / 2 - 12,
             w,
             h
@@ -269,9 +269,13 @@ export class Engine {
         }
     }
 
+    private sizeOf(e: Entity){
+        return isAnimal(e.type)? ANIMALS[e.type].size : this.spriteSize
+    }
+
     private clampToGround(e: Entity) {
         const g = this.ground
-        const s = this.spriteSize
+        const s = this.sizeOf(e)
         e.x = Math.min(Math.max(e.x, g.x), g.x + g.w - s);
         e.y = Math.min(Math.max(e.y, g.y), g.y + g.h - s);
     }
@@ -389,8 +393,8 @@ export class Engine {
 
     addAnimal(type: AnimalType, x?: number, y?: number, announce = false) {
         const g = this.ground
-        const s = this.spriteSize
         const animal = ANIMALS[type]
+        const s = animal.size
 
         this.entities.push({
             id: this.nextId++,
@@ -414,7 +418,7 @@ export class Engine {
     // ********** Animal behavior ************
     private pickTarget(e: Entity, radius = 90) {
         const g = this.ground
-        const s = this.spriteSize
+        const s = this.sizeOf(e)
         const rx = e.x + (Math.random() * 2 - 1) * radius
         const ry = e.y + (Math.random() * 2 - 1) * radius
 

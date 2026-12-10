@@ -1,6 +1,6 @@
 import { play } from "@/audio/audioManager";
 import { Engine } from "@/engine/Engine";
-import { Entity, Floater, GoalView } from "@/engine/types";
+import { GoalView } from "@/engine/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 

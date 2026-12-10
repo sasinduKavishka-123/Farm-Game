@@ -47,22 +47,23 @@ export const EntityLayer = memo(function EntityLayer({ engine, subscribe, onColl
                         dir={dir}
                         walking={walking}
                         time={walking ? frame.time : 0}
-                        bobPhase={e.bobPhase??0}
-                        age={Math.min(e.age?? POP_TIME, POP_TIME)}
+                        bobPhase={e.bobPhase ?? 0}
+                        age={Math.min(e.age ?? POP_TIME, POP_TIME)}
                         onCollect={onCollect}
+                        size={isAnimal(e.type) ? ANIMALS[e.type].size : 28}
                     />
                 )
             })}
 
-            {frame.floaters.map(f=>{
+            {frame.floaters.map(f => {
                 const t = f.age / FLOTER_TIME
                 return (
                     <View
                         key={f.id}
                         pointerEvents="none"
-                        style={{position:"absolute", left: f.x, top : (f.y - t * 40)}}
+                        style={{ position: "absolute", left: f.x, top: (f.y - t * 40) }}
                     >
-                        <Text style={{fontSize: 22, fontWeight:"bold", color:"#2e7d32", opacity: (1-t * t)}}>
+                        <Text style={{ fontSize: 22, fontWeight: "bold", color: "#2e7d32", opacity: (1 - t * t) }}>
                             {f.text}
                         </Text>
                     </View>

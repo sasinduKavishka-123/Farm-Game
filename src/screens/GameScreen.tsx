@@ -275,7 +275,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                         overflow: "hidden"
                     }}
                 >
-                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between",paddingHorizontal:20 }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 }}>
 
                         <View style={{ width: STRIP_W, height: 28, justifyContent: "flex-end" }}>
                             <View style={{ height: 3, borderRadius: 2 }} />
@@ -283,9 +283,9 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                 <Text style={{
                                     position: "absolute", left: stripPos * (STRIP_W - STRIP_TRUCK_W),
                                     fontSize: 22, transform: [{ scaleX: goingToCity ? -1 : 1 }],
-                                    zIndex:2
+                                    zIndex: 2
                                 }}>
-                                    🚚
+                                    🛻
                                 </Text>
                             )}
                         </View>
@@ -342,7 +342,6 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                         )}
 
                         <Pressable
-                            // onPress={() => (f.owned ? engine.tapFactory(f.type) : engine.buyFactory(f.type))}
                             onPress={() => {
                                 if (f.owned) {
                                     const ok = engine.tapFactory(f.type)
@@ -355,20 +354,28 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             style={{
                                 position: "absolute", left: UPGRADE_W + UPGRADE_GAP, top: 0,
                                 width: FACTORY_W, height: FACTORY_H,
-                                backgroundColor: f.owned ? "#ffe0b2" : "#bdbdbd",
-                                borderRadius: 10, borderWidth: 3,
-                                borderColor: f.owned ? "#e65100" : "#757575",
                                 opacity: f.owned || canAfford ? 1 : 0.5,
-                                alignItems: "center", justifyContent: "center",
+                                alignItems: "center", justifyContent: "flex-end",
                             }}
                         >
-                            <Text style={{ fontSize: 26 }}>{cfg.emoji}</Text>
+                            <Image
+                                source={cfg.image}
+                                resizeMode="cover"
+                                style={{
+                                    position: "absolute", top: 0, left: 0, width: FACTORY_W, height: FACTORY_H,
+                                    filter: f.owned ? [{ grayscale: "0%" }] : [{ grayscale: "80%" }]
+                                }}
+                            />
 
-                            {f.owned ? (
-                                <Text style={{ fontSize: 10, fontWeight: "bold" }}>Lv {f.level}/{MAX_FACTORY_LEVEL}</Text>
-                            ) : (
-                                <Text style={{ fontSize: 11, fontWeight: "bold" }}>💰 {cfg.price}</Text>
-                            )}
+                            <View style={{
+                                bottom: f.owned ? -15 : 0,
+                                backgroundColor: "rgba(255,243,214,0.9)", borderRadius: 8, paddingHorizontal: 6
+                            }}>
+                                <Text style={{ fontSize: 10, fontWeight: "bold", color: "#5d4037" }}>
+                                    {f.owned ? `Lv ${f.level}/${MAX_FACTORY_LEVEL}` : `💰 ${cfg.price}`}
+                                </Text>
+                            </View>
+
                         </Pressable>
 
                         {/* ***** Processing Bar ********** */}
@@ -409,7 +416,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                         }}
                     >
                         {/* ****** Upgarade pill and Truck ****** */}
-                        <View style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 6 }}>
+                        <View style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
                             <UpgradePill
                                 cost={trCost}
                                 next={trNext}
@@ -419,8 +426,16 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                     if (engine.upgradeTruck()) play("upgrade")
                                 }}
                             />
-                            <View style={{ width: 64, height: 65, alignItems: "center", justifyContent: "center" }} pointerEvents="none">
-                                {truck.status === "waiting" && <Text style={{ fontSize: 52 }}>🚚</Text>}
+                            <View style={{ width: 84, height: 60, alignItems: "center", justifyContent: "center" }} pointerEvents="none">
+                                {truck.status === "waiting" &&
+                                    <Image
+                                        source={require("../../assets/images/truck.png")}
+                                        resizeMode="contain"
+                                        style={{
+                                            left: 10, width: "170%", height: "170%"
+                                        }}
+                                    />
+                                }
                             </View>
                         </View>
 
@@ -434,7 +449,6 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                 width: 72 * 1.5, height: 72 * 1.2,
                                 marginHorizontal: 8, flexDirection: "row-reverse",
                                 alignItems: "center", gap: 0,
-                                // backgroundColor: "rgba(0,0,0,0.3)"
                             }}
                         >
                             {/* <View style={{ alignItems: "center" }}>
@@ -541,16 +555,11 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                     style={{
                         width: 425, backgroundColor: "#fff8e1",
                         borderRadius: 14, borderColor: "#8d5a2b", borderWidth: 4,
-                        padding: 14, gap: 10
+                        padding: 14, gap: 10,
+                        // backgroundImage: require("../../assets/images/wood.jpeg")
                     }}
                 >
                     <Text style={{ fontSize: 16, fontWeight: "bold", textAlign: "center" }}>Load the truck</Text>
-
-                    {truck.status === "away" && (
-                        <Text style={{ fontSize: 12, color: "#c62828" }}>
-                            Truck is away, back in {Math.ceil(truck.timeLeft)}s
-                        </Text>
-                    )}
 
                     {/* ---------- warehouse ------- */}
                     <View>

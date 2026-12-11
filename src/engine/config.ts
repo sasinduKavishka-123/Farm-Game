@@ -13,17 +13,17 @@ export const ANIMALS = {
     chicken: {
         price: 50, max: 10, emoji: "🦃", product: "egg" as ProductType,
         productTime: 5, speedMin: 30, speedMax: 50, wanderRadius: 90,
-        flip: 1, size: 32
+        flip: 1, size: 26
     },
     sheep: {
         price: 200, max: 6, emoji: "🐑", product: "wool" as ProductType,
         productTime: 10, speedMin: 25, speedMax: 40, wanderRadius: 80,
-        flip: 1, size: 38
+        flip: 1, size: 34
     },
     cow: {
         price: 500, max: 6, emoji: "🐄", product: "milk" as ProductType,
         productTime: 15, speedMin: 20, speedMax: 40, wanderRadius: 70,
-        flip: 1, size: 48
+        flip: 1, size: 44
     }
 } as const
 
@@ -40,7 +40,8 @@ export const FACTORIES = {
         processTime: 10,
         price: 150,
         batch: [1, 3, 5],
-        upgradeCost: [200, 400]
+        upgradeCost: [200, 400],
+        image: require("../../assets/images/bakery.png")
     },
     tailor: {
         name: "Tailor Shop",
@@ -50,7 +51,8 @@ export const FACTORIES = {
         processTime: 14,
         price: 500,
         batch: [1, 3, 5],
-        upgradeCost: [900, 1200]
+        upgradeCost: [900, 1200],
+        image: require("../../assets/images/tailorShop.png")
     },
     cheese: {
         name: "Cheese Factory",
@@ -60,7 +62,8 @@ export const FACTORIES = {
         processTime: 18,
         price: 1500,
         batch: [1, 3, 5],
-        upgradeCost: [2000, 2500]
+        upgradeCost: [2000, 2500],
+        image: require("../../assets/images/cheeseFactory.png")
     }
 }
 

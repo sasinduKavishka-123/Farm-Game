@@ -29,16 +29,15 @@ export default function LevelSelectScreen() {
 
             <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.15)" }]} />
 
-            {/* ******** Level select panel ************* */}
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 14 }}>
+            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 32 }}>
                 <Text
                     style={{
-                        fontSize: 28, fontWeight: "bold", color: "#fff3d6",
+                        fontSize: 32, fontWeight: "bold", color: "#fff3d6",
                         textShadowColor: "#5d4037", textShadowRadius: 6,
-                        textShadowOffset: { width: 0, height: 2 },
+                        textShadowOffset: { width: 0, height: 3 },
                     }}
                 >
-                    Select level
+                    Select Level
                 </Text>
 
                 <View
@@ -64,16 +63,16 @@ export default function LevelSelectScreen() {
                                     borderWidth: 4,
                                     borderColor: unlocked ? "#8d5a2b" : "#6b6258",
                                     backgroundColor: unlocked ? "#fff3d6" : "#b8b0a2",
-                                    alignItems: "center", justifyContent: "center", gap: 2,
+                                    alignItems: "center", justifyContent: "center",
                                     opacity: unlocked ? 1 : 0.85,
                                 }}
                             >
                                 {unlocked ? (
                                     <>
-                                        <Text style={{ fontSize: 30, fontWeight: "bold", color: "#c62828" }}>
+                                        <Text style={{ fontSize: 36, fontWeight: "bold", color: "#c62828" }}>
                                             {level.id}
                                         </Text>
-                                        <Text style={{ fontSize: 14, color: "#f9a825" }}>
+                                        <Text style={{ fontSize: 20, color: "#f9a825" }}>
                                             {"★".repeat(stars)}
                                             <Text style={{ color: "#c9b99a" }}>{"★".repeat(2 - stars)}</Text>
                                         </Text>

@@ -2,27 +2,27 @@ export const PRODUCTS = {
     egg: { value: 10, size: 1, emoji: "🥚", spoilTime: 6 },
     wool: { value: 100, size: 2, emoji: "🧶", spoilTime: 8 },
     milk: { value: 500, size: 3, emoji: "🥛", spoilTime: 10 },
-    bread: { value: 25, size: 2, emoji: "🍞", spoilTime: 7 },
-    tshirt: { value: 250, size: 4, emoji: "👕", spoilTime: 9 },
-    cheese: { value: 500, size: 5, emoji: "🧀", spoilTime: 11 },
+    bread: { value: 50, size: 2, emoji: "🍞", spoilTime: 7 },
+    tshirt: { value: 300, size: 4, emoji: "👕", spoilTime: 9 },
+    cheese: { value: 1000, size: 5, emoji: "🧀", spoilTime: 11 },
 } as const
 
 export type ProductType = keyof typeof PRODUCTS
 
 export const ANIMALS = {
     chicken: {
-        price: 50, max: 10, emoji: "🦃", product: "egg" as ProductType,
-        productTime: 5, speedMin: 30, speedMax: 50, wanderRadius: 90,
+        price: 100, max: 10, emoji: "🦃", product: "egg" as ProductType,
+        productTime: 15, speedMin: 30, speedMax: 50, wanderRadius: 90,
         flip: 1, size: 26
     },
     sheep: {
-        price: 200, max: 6, emoji: "🐑", product: "wool" as ProductType,
-        productTime: 10, speedMin: 25, speedMax: 40, wanderRadius: 80,
+        price: 500, max: 6, emoji: "🐑", product: "wool" as ProductType,
+        productTime: 16, speedMin: 25, speedMax: 40, wanderRadius: 80,
         flip: 1, size: 34
     },
     cow: {
-        price: 500, max: 6, emoji: "🐄", product: "milk" as ProductType,
-        productTime: 15, speedMin: 20, speedMax: 40, wanderRadius: 70,
+        price: 5000, max: 6, emoji: "🐄", product: "milk" as ProductType,
+        productTime: 17, speedMin: 20, speedMax: 40, wanderRadius: 70,
         flip: 1, size: 44
     }
 } as const
@@ -62,7 +62,7 @@ export const FACTORIES = {
         processTime: 18,
         price: 1500,
         batch: [1, 3, 5],
-        upgradeCost: [2000, 2500],
+        upgradeCost: [3000, 5000],
         image: require("../../assets/images/cheeseFactory.png")
     }
 }
@@ -101,8 +101,8 @@ export function emptyStock(): Record<ProductType, number> {
 }
 
 export const WAREHOUSE_CAPACITY = 20
-export const TRUCK_CAPACITY = 10
-export const TRIP_TIME = 5
+export const TRUCK_CAPACITY = 20
+export const TRIP_TIME = 15
 
 export const MAX_BUILDING_LEVEL = 3
 export const WAREHOUSE_UPGRADES = {
@@ -111,7 +111,7 @@ export const WAREHOUSE_UPGRADES = {
 }
 export const TRUCK_UPGRADES = {
     capacity: [20, 40, 60],
-    tripTime: [15, 11, 8],
+    tripTime: [15, 10, 5],
     upgradeCost: [250, 500]
 }
 
@@ -135,7 +135,7 @@ export const nextTruckCost = (level: number): number | null =>
 
 export const FLOTER_TIME = 1.2
 
-export const START_MONEY = 100
+export const START_MONEY = 0
 
 export type GoalType =
     "eggs" | "wool" | "milk" | "bread" | "tshirt" | "cheese" |
@@ -169,65 +169,112 @@ export const LEVELS: LevelDef[] = [
     {
         id: 1,
         goals: [
-            { type: "eggs", amount: 2 }
+            { type: "eggs", amount: 5 }
         ],
-        targetTime: 15,     // *********** seconds,
-        startMoney: 5000,
+        targetTime: 90,     // *********** seconds,
+        startMoney: 150,
         startAnimals: {
-            cow: 0
-        },
-        factories: ["bakery", "tailor", "cheese"]
+            chicken: 1
+        }
     },
     {
         id: 2,
         goals: [
-            { type: "money", amount: 300 }
+            { type: "money", amount: 300 },
+            { type: "chickens", amount: 2 }
         ],
-        targetTime: 120
+        targetTime: 200,
+        startMoney: 290
     },
     {
         id: 3,
         goals: [
             { type: "eggs", amount: 10 },
             { type: "chickens", amount: 3 },
-            { type: "money", amount: 300 }
+            { type: "bread", amount: 5 }
         ],
-        targetTime: 180
+        targetTime: 100,
+        startMoney: 130,
+        startAnimals: {
+            chicken: 2
+        },
+        factories: ["bakery"]
     },
     {
         id: 4,
         goals: [
-            { type: "sheeps", amount: 2 },
-            { type: "wool", amount: 5 },
-            { type: "money", amount: 800 },
+            { type: "bread", amount: 20 },
+            { type: "sheeps", amount: 1 }
         ],
-        targetTime: 300,
+        targetTime: 200,
+        startMoney: 450,
+        factories: ["bakery"]
     },
     {
         id: 5,
         goals: [
-            { type: "cows", amount: 3 },
-            { type: "wool", amount: 8 },
-            { type: "money", amount: 1500 },
+            { type: "bread", amount: 20 },
+            { type: "sheeps", amount: 3 },
+            { type: "wool", amount: 8 }
         ],
-        targetTime: 360,
+        targetTime: 270,
+        startMoney: 250,
+        startAnimals: {
+            chicken: 3
+        },
+        factories: ["bakery"]
     },
     {
         id: 6,
         goals: [
-            { type: "cows", amount: 2 },
-            { type: "milk", amount: 6 },
-            { type: "money", amount: 2000 },
+            { type: "bread", amount: 20 },
+            { type: "tshirt", amount: 5 }
         ],
-        targetTime: 420,
+        targetTime: 240,
+        startAnimals: {
+            sheep: 1,
+            chicken: 1
+        },
+        factories: ["bakery", "tailor"]
     },
     {
         id: 7,
         goals: [
-            { type: "milk", amount: 15 },
+            { type: "tshirt", amount: 25 },
             { type: "eggs", amount: 30 },
-            { type: "money", amount: 3000 },
+            { type: "cows", amount: 1 },
+        ],
+        targetTime: 270,
+        factories: ["tailor"],
+        startMoney: 1500
+    },
+    {
+        id: 8,
+        goals: [
+            { type: "milk", amount: 15 },
+            { type: "cheese", amount: 5 },
+            { type: "money", amount: 7000 },
+        ],
+        targetTime: 300,
+        startAnimals: {
+            sheep: 2,
+            cow: 1
+        },
+        startMoney: 1000,
+        factories: ["tailor", "cheese"]
+    },
+    {
+        id: 9,
+        goals: [
+            { type: "bread", amount: 50 },
+            { type: "tshirt", amount: 30 },
+            { type: "cheese", amount: 10 }
         ],
         targetTime: 480,
-    }
+        startAnimals: {
+            chicken: 1,
+            sheep: 1
+        },
+        factories: ["bakery", "tailor", "cheese"]
+    },
 ]

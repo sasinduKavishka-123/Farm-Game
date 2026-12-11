@@ -76,30 +76,41 @@ function SettingsPopup({ onClose }: { onClose: () => void }) {
 
             <Animated.View
                 style={{
-                    width: 280, backgroundColor: "#fff3d6", borderRadius: 16,
-                    borderWidth: 3, borderColor: "#5d4037", padding: 16, gap: 12,
+                    width: 300, backgroundColor: "#fff3d6",
+                    borderRadius: 16, borderWidth: 4, borderColor: "#8d5a2b",
+                    overflow: "hidden",
+                    shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 3,
+                    shadowOffset: { width: 0, height: 2 }, elevation: 4,
                     transform: [
                         { scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) },
                         { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) },
                     ],
                 }}
             >
-                <Text style={{ fontSize: 20, fontWeight: "bold", textAlign: "center", color: "#5d4037" }}>
-                    Settings
-                </Text>
-
-                <SettingsPanel />
-
-                <Pressable
-                    onPress={close}
+                {/* title ribbon */}
+                <View
                     style={{
-                        backgroundColor: "#4caf50", borderRadius: 12,
-                        borderWidth: 2, borderColor: "#2e7d32",
-                        paddingVertical: 10, alignItems: "center",
+                        backgroundColor: "#c62828", paddingVertical: 6, alignItems: "center",
+                        borderBottomWidth: 3, borderBottomColor: "#7f1d1d",
                     }}
                 >
-                    <Text style={{ color: "white", fontWeight: "bold", fontSize: 15 }}>Close</Text>
-                </Pressable>
+                    <Text style={{ fontSize: 18, fontWeight: "bold", color: "#fff3d6" }}>Settings</Text>
+                </View>
+
+                <View style={{ padding: 12, gap: 10 }}>
+                    <SettingsPanel />
+
+                    <Pressable
+                        onPress={close}
+                        style={{
+                            backgroundColor: "#6aa53a", borderRadius: 10,
+                            borderWidth: 3, borderColor: "#3f7a24",
+                            paddingVertical: 9, alignItems: "center"
+                        }}
+                    >
+                        <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 15 }}>Close</Text>
+                    </Pressable>
+                </View>
             </Animated.View>
         </Animated.View>
     );

@@ -240,14 +240,24 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                             disabled={!canBuy}
                             onPress={() => engine.buyAnimal(type)}
                             style={{
-                                opacity: canBuy ? 1 : 0.4, backgroundColor: "#fff8e1",
-                                borderRadius: 10, paddingHorizontal: 10,
-                                paddingVertical: 6, alignItems: "center", minWidth: 48
+                                minWidth: 58, alignItems: "center", backgroundColor: "#fff3d6",
+                                borderRadius: 12, borderWidth: 3, borderColor: "#8d5a2b",
+                                paddingTop: 4, overflow: "hidden",
+                                opacity: canBuy ? 1 : 0.5,
                             }}
                         >
                             <Text style={{ fontSize: 20 }}>{animal.emoji}</Text>
-                            <Text style={{ fontSize: 12 }}>🪙 {animal.price}</Text>
                             <Text style={{ fontSize: 10 }}>{countOf(type)}/{animal.max}</Text>
+                            <View
+                                style={{
+                                    alignItems: "center", marginTop: 2, paddingVertical: 2,
+                                    backgroundColor: canBuy ? "#6aa53a" : "#e8d5a8",
+                                    alignSelf: "stretch"
+                                }}
+                            >
+                                <Text style={{ fontSize: 12 }}>🪙 {animal.price}</Text>
+                            </View>
+
                         </Pressable>
                     )
                 })}
@@ -255,23 +265,24 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
             {/* ************ Money and Drive Animation ************ */}
             <View style={{
-                position: "absolute", top: 12, right: 12, flexDirection: "row",
+                position: "absolute", top: 6, right: 12, flexDirection: "row",
                 alignItems: "center", gap: 8
             }}
             >
 
                 <View
                     style={{
-                        backgroundColor: "#fff8e1", borderRadius: 10,
-                        paddingHorizontal: 18, paddingVertical: 6,
+                        backgroundColor: "#5d3a1a", borderRadius: 10,
+                        borderColor: "#8d5a2b", borderWidth: 2,
+                        paddingHorizontal: 14, paddingVertical: 6,
                     }}>
-                    <Text style={{ fontSize: 20 }}>💰 {money}</Text>
+                    <Text style={{ fontSize: 18, fontWeight: "bold", color: "#ffd54f" }}>💰 {money}</Text>
                 </View>
 
                 <View
                     style={{
-                        width: STRIP_W + 56, height: 44, backgroundColor: "#fff8e1",
-                        borderRadius: 10, paddingHorizontal: 4, justifyContent: "center",
+                        width: STRIP_W + 56, height: 52, backgroundColor: "#fff8e1",
+                        borderRadius: 10, borderWidth: 2, borderColor: "#8d5a2b", paddingHorizontal: 4, justifyContent: "center",
                         overflow: "hidden"
                     }}
                 >
@@ -301,10 +312,10 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
                     </View>
 
-                    <Text style={{ fontSize: 10, textAlign: "center" }}>
+                    <Text style={{ fontSize: 10, textAlign: "center", color: "#4a2f14" }}>
                         {truck.status === "away"
                             ? `away ${Math.ceil(truck.timeLeft)}s | 🪙 ${truck.pendingMoney}`
-                            : "truck ready"}
+                            : ""}
                     </Text>
                 </View>
             </View>
@@ -493,23 +504,26 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
             <View
                 pointerEvents='none'
                 style={{
-                    position: "absolute", bottom: 12, right: 12, backgroundColor: "#6d4c41", borderRadius: 12,
-                    borderWidth: 2, borderColor: "#3e2723", padding: 8, gap: 6, minWidth: 140
+                    position: "absolute", bottom: 12, right: 12,
+                    backgroundColor: "#5d3a1a", borderRadius: 12,
+                    borderWidth: 2, borderColor: "#8d5a2b",
+                    padding: 8, gap: 6, minWidth: 150
                 }}
             >
                 {goals.map((g, i) => (
                     <View
                         key={i}
                         style={{
-                            flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: g.done ? "#c8e6c9" : "#fff8e1",
-                            borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4
+                            flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: g.done ? "#dcedc8" : "#fff3d6",
+                            borderRadius: 8, borderWidth: 2, borderColor: g.done ? "#3f7a24" : "#e8d5a8",
+                            paddingHorizontal: 8, paddingVertical: 4
                         }}
                     >
                         <Text style={{ fontSize: 20 }}>{GOAL_INFO[g.type].emoji}</Text>
                         {g.done ?
-                            (<Text style={{ fontSize: 16, color: "#2e7d32" }}>✅</Text>)
+                            (<Text style={{ fontSize: 14, color: "#2e7d32" }}>✅</Text>)
                             :
-                            (<Text style={{ fontSize: 14, fontWeight: "600", flex: 1 }}>
+                            (<Text style={{ fontSize: 14, fontWeight: "600", color: "#4a2f14", flex: 1 }}>
                                 {g.current} / {g.amount}
                             </Text>)
                         }
@@ -519,12 +533,12 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}>
                     <Text style={{ fontSize: 16 }}>⏱️</Text>
                     <Text
-                        style={{ fontSize: 14, fontWeight: "bold", color: levelTime > targetTime ? "#ff8a80" : "#fff" }}
+                        style={{ fontSize: 14, fontWeight: "bold", color: levelTime > targetTime ? "#ff8a80" : "#fff3d6" }}
                     >
                         {formatTime(levelTime)}
                     </Text>
-                    <Text style={{ fontSize: 14, color: "#fff", fontWeight: "bold" }}>|</Text>
-                    <Text style={{ fontSize: 12, color: "#ffe082", }}>
+                    <Text style={{ fontSize: 14, color: "#fff3d6", fontWeight: "bold" }}>|</Text>
+                    <Text style={{ fontSize: 12, color: "#ffd54f", }}>
                         {formatTime(targetTime)}
                     </Text>
                 </View>
@@ -539,151 +553,197 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 }}
                 style={{
                     position: "absolute", bottom: 12, left: 12,
-                    backgroundColor: "#3f7fd8", borderRadius: 12,
-                    borderWidth: 2, borderColor: "#1e4f9c",
-                    paddingHorizontal: 18, paddingVertical: 8
+                    backgroundColor: "#ee1a05", borderRadius: 12,
+                    borderWidth: 3, borderColor: "#7f1d1d",
+                    paddingHorizontal: 20, paddingVertical: 8
                 }}
             >
-                <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 14 }}>Menu</Text>
+                <Text style={{ color: "#fff3d6", fontWeight: "bold", fontSize: 15 }}>Menu</Text>
             </Pressable>
 
 
             {/* ************* Cargo Panel ************** */}
-            <PopOverlay visible={panelOpen} zIndex={10}>
-                <Pressable
-                    onPress={() => { }}
+            <PopOverlay visible={panelOpen} zIndex={10} onBackdropPress={closePanel}>
+                <View
                     style={{
-                        width: 425, backgroundColor: "#fff8e1",
-                        borderRadius: 14, borderColor: "#8d5a2b", borderWidth: 4,
-                        padding: 14, gap: 10,
-                        // backgroundImage: require("../../assets/images/wood.jpeg")
+                        width: 445, backgroundColor: "#fff3d6",
+                        borderRadius: 16, borderWidth: 4, borderColor: "#8d5a2b",
+                        overflow: "hidden",
+                        shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 3,
+                        shadowOffset: { width: 0, height: 2 }, elevation: 4,
                     }}
                 >
-                    <Text style={{ fontSize: 16, fontWeight: "bold", textAlign: "center" }}>Load the truck</Text>
-
-                    {/* ---------- warehouse ------- */}
-                    <View>
-                        <Text style={{ fontSize: 12, marginBottom: 4, fontWeight: "semibold" }}>
-                            Warehouse (tap to load)
-                        </Text>
-                        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, minHeight: 72 }}>
-                            {inWarehouse.length === 0 && (
-                                <Text style={{ fontSize: 12, opacity: 0.6 }}>Warehouse is Empty</Text>
-                            )}
-                            {inWarehouse.map(t => (
-                                <Pressable
-                                    key={t}
-                                    onPress={() => {
-                                        engine.loadToTruck(t)
-                                        play("buttonClick")
-                                    }}
-                                    style={{
-                                        backgroundColor: "#ffffff", borderRadius: 10,
-                                        padding: 8, alignItems: "center", minWidth: 64,
-                                    }}
-                                >
-                                    <Text style={{ fontSize: 28 }}>{PRODUCTS[t].emoji}</Text>
-                                    <Text style={{ fontSize: 12 }}>x{warehouse[t]}</Text>
-                                </Pressable>
-                            ))}
-                        </View>
+                    <View
+                        style={{
+                            backgroundColor: "#c62828", paddingVertical: 6, alignItems: "center",
+                            borderBottomWidth: 2, borderBottomColor: "#7f1d1d",
+                        }}
+                    >
+                        <Text style={{ fontSize: 18, fontWeight: "bold", color: "#fff3d6" }}>Load the truck</Text>
                     </View>
 
-                    {/* ---------- truck ------- */}
-                    <View>
-                        <Text style={{ fontSize: 12, marginBottom: 4, fontWeight: "semibold" }}>
-                            Truck {cargoUsed}/{truck.capacity} (tap to remove)
-                        </Text>
-                        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, minHeight: 72 }}>
-                            {inTruck.length === 0 && (
-                                <Text style={{ fontSize: 12, opacity: 0.6 }}>Truck is Empty</Text>
-                            )}
-                            {inTruck.map(t => (
-                                <Pressable
-                                    key={t}
-                                    onPress={() => {
-                                        engine.unloadFromTruck(t)
-                                        play("buttonClick")
-                                    }}
-                                    style={{
-                                        backgroundColor: "#e8f5e9", borderRadius: 10,
-                                        padding: 8, alignItems: "center", minWidth: 64,
-                                    }}
-                                >
-                                    <Text style={{ fontSize: 28 }}>{PRODUCTS[t].emoji}</Text>
-                                    <Text style={{ fontSize: 12 }}>x{truck.cargo[t]}</Text>
-                                </Pressable>
-                            ))}
-                        </View>
-                    </View>
+                    <View style={{ padding: 12, gap: 8 }}>
 
-                    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                        <Pressable
-                            onPress={() => {
-                                closePanel()
-                                play("buttonClick")
-                            }}
-                            style={{ padding: 10 }} >
-                            <Text style={{ fontSize: 14 }}>Close</Text>
-                        </Pressable>
-
-                        <Pressable
-                            disabled={!canSend}
-                            onPress={() => {
-                                handleSend()
-                                play("buttonClick")
-                            }}
-                            style={{
-                                opacity: canSend ? 1 : 0.4, alignItems: "center",
-                                backgroundColor: "#4caf50", borderRadius: 10,
-                                paddingHorizontal: 16, paddingVertical: 10,
-                            }}
-                        >
-                            <Text style={{ fontSize: 14, color: "white", fontWeight: "bold" }}>
-                                Send 🪙 {cargoValue}
+                        {/* ---------- warehouse ------- */}
+                        <View>
+                            <Text style={{ fontSize: 14, marginBottom: 4, fontWeight: "600", color: "#4a2f14" }}>
+                                Warehouse {used}/{capacity}
                             </Text>
-                        </Pressable>
-                    </View>
+                            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, minHeight: 74 }}>
+                                {inWarehouse.length === 0 && (
+                                    <Text style={{ fontSize: 12, opacity: 0.6, color: "#4a2f14" }}>Warehouse is empty</Text>
+                                )}
+                                {inWarehouse.map(t => (
+                                    <Pressable
+                                        key={t}
+                                        onPress={() => {
+                                            engine.loadToTruck(t)
+                                            play("buttonClick")
+                                        }}
+                                        style={{
+                                            backgroundColor: "#ffffff", borderRadius: 10,
+                                            borderWidth: 2, borderColor: "#8d5a2b",
+                                            padding: 8, alignItems: "center", minWidth: 64
+                                        }}
+                                    >
+                                        <Text style={{ fontSize: 28 }}>{PRODUCTS[t].emoji}</Text>
+                                        <Text style={{ fontSize: 12, fontWeight: "bold", color: "#4a2f14" }}>x{warehouse[t]}</Text>
+                                    </Pressable>
+                                ))}
+                            </View>
+                        </View>
 
-                </Pressable>
+                        {/* ---------- truck ------- */}
+                        <View>
+                            <Text style={{ fontSize: 14, marginBottom: 4, fontWeight: "600", color: "#4a2f14" }}>
+                                Truck {cargoUsed}/{truck.capacity}
+                            </Text>
+                            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, minHeight: 74 }}>
+                                {inTruck.length === 0 && (
+                                    <Text style={{ fontSize: 12, opacity: 0.6, color: "#4a2f14" }}>Truck is empty</Text>
+                                )}
+                                {inTruck.map(t => (
+                                    <Pressable
+                                        key={t}
+                                        onPress={() => {
+                                            engine.unloadFromTruck(t)
+                                            play("buttonClick")
+                                        }}
+                                        style={{
+                                            backgroundColor: "#dcedc8", borderRadius: 10,
+                                            borderWidth: 2, borderColor: "#3f7a24",
+                                            padding: 8, alignItems: "center", minWidth: 64
+                                        }}
+                                    >
+                                        <Text style={{ fontSize: 28 }}>{PRODUCTS[t].emoji}</Text>
+                                        <Text style={{ fontSize: 12, fontWeight: "bold", color: "#4a2f14" }}>x{truck.cargo[t]}</Text>
+                                    </Pressable>
+                                ))}
+                            </View>
+                        </View>
+
+                        {/* ---------- buttons ------- */}
+                        <View style={{ flexDirection: "row", gap: 12 }}>
+                            <Pressable
+                                onPress={() => {
+                                    closePanel()
+                                    play("buttonClick")
+                                }}
+                                style={{
+                                    flex: 1, alignItems: "center", paddingVertical: 10,
+                                    backgroundColor: "#e8d5a8", borderRadius: 10,
+                                    borderWidth: 3, borderColor: "#8d5a2b"
+                                }}
+                            >
+                                <Text style={{ fontSize: 14, fontWeight: "bold", color: "#4a2f14" }}>Close</Text>
+                            </Pressable>
+
+                            <Pressable
+                                disabled={!canSend}
+                                onPress={() => {
+                                    handleSend()
+                                    play("buttonClick")
+                                }}
+                                style={{
+                                    flex: 1, alignItems: "center", paddingVertical: 10,
+                                    backgroundColor: "#6aa53a", borderRadius: 10,
+                                    borderWidth: 3, borderColor: "#3f7a24",
+                                    opacity: canSend ? 1 : 0.4
+                                }}
+                            >
+                                <Text style={{ fontSize: 14, color: "white", fontWeight: "bold" }}>
+                                    Send 🪙 {cargoValue}
+                                </Text>
+                            </Pressable>
+                        </View>
+                    </View>
+                </View>
             </PopOverlay>
 
 
             {/* ****************** Menu Panel ********************* */}
+
             <PopOverlay visible={menuOpen} zIndex={20}>
                 <View
                     style={{
-                        width: 280, backgroundColor: "#fff8e1", borderRadius: 14,
-                        padding: 16, gap: 10, alignItems: "stretch",
+                        width: 280, backgroundColor: "#fff3d6",
+                        borderRadius: 16, borderWidth: 4, borderColor: "#8d5a2b",
+                        overflow: "hidden",
+                        shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 3,
+                        shadowOffset: { width: 0, height: 2 }, elevation: 4,
                     }}
                 >
-                    <Text style={{ fontSize: 18, fontWeight: "bold", textAlign: "center" }}> Paused </Text>
-
-                    <SettingsPanel />
-
-                    <Pressable
-                        onPress={() => {
-                            play("buttonClick")
-                            setMenuOpen(false)
+                    <View
+                        style={{
+                            backgroundColor: "#c62828", paddingVertical: 6, alignItems: "center",
+                            borderBottomWidth: 3, borderBottomColor: "#7f1d1d",
                         }}
-                        style={{ backgroundColor: "#4caf50", borderRadius: 10, padding: 10, alignItems: "center" }}
                     >
-                        <Text style={{ color: "#fff", fontWeight: "bold" }}>Resume</Text>
-                    </Pressable>
+                        <Text style={{ fontSize: 18, fontWeight: "bold", color: "#fff3d6" }}>Paused</Text>
+                    </View>
 
-                    <Pressable
-                        onPress={handleReset}
-                        style={{ backgroundColor: "#ffb300", borderRadius: 10, padding: 10, alignItems: "center" }}
-                    >
-                        <Text style={{ color: "#fff", fontWeight: "bold" }}>Restart</Text>
-                    </Pressable>
+                    <View style={{ gap: 12, padding: 12 }}>
 
-                    <Pressable
-                        onPress={handleQuit}
-                        style={{ backgroundColor: "#e57373", borderRadius: 10, padding: 10, alignItems: "center" }}
-                    >
-                        <Text style={{ color: "#fff", fontWeight: "bold" }}>Quit</Text>
-                    </Pressable>
+                        <SettingsPanel />
+
+                        <View style={{ gap: 8, justifyContent: "center" }}>
+                            <Pressable
+                                onPress={() => {
+                                    play("buttonClick")
+                                    setMenuOpen(false)
+                                }}
+                                style={{
+                                    backgroundColor: "#6aa53a", borderRadius: 10,
+                                    borderWidth: 3, borderColor: "#3f7a24",
+                                    paddingVertical: 9, alignItems: "center"
+                                }}
+                            >
+                                <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 14 }}>Resume</Text>
+                            </Pressable>
+
+                            <Pressable
+                                onPress={handleReset}
+                                style={{
+                                    backgroundColor: "#ffd54f", borderRadius: 10,
+                                    borderWidth: 3, borderColor: "#c79100",
+                                    paddingVertical: 9, alignItems: "center"
+                                }}
+                            >
+                                <Text style={{ color: "#4a2f14", fontWeight: "bold", fontSize: 14 }}>Restart</Text>
+                            </Pressable>
+
+                            <Pressable
+                                onPress={handleQuit}
+                                style={{
+                                    backgroundColor: "#c62828", borderRadius: 10,
+                                    borderWidth: 3, borderColor: "#7f1d1d",
+                                    paddingVertical: 9, alignItems: "center"
+                                }}
+                            >
+                                <Text style={{ color: "#fff3d6", fontWeight: "bold", fontSize: 14 }}>Quit</Text>
+                            </Pressable>
+                        </View>
+                    </View>
                 </View>
             </PopOverlay>
 
@@ -727,7 +787,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
 
 
             {/* ************* Intro Panel ********************* */}
-            <PopOverlay visible={introOpen} zIndex={18} startDuration={1000}>
+            <PopOverlay visible={false} zIndex={18} startDuration={1000}>
                 <View
                     style={{
                         width: 300, backgroundColor: "#fff8e1", borderRadius: 16,
@@ -767,6 +827,78 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                     >
                         <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>Start</Text>
                     </Pressable>
+                </View>
+            </PopOverlay>
+
+            <PopOverlay visible={introOpen} zIndex={18} startDuration={1000}>
+                <View
+                    style={{
+                        width: 300, backgroundColor: "#fff3d6",
+                        borderRadius: 16, borderWidth: 4, borderColor: "#8d5a2b",
+                        overflow: "hidden",
+                        shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 3,
+                        shadowOffset: { width: 0, height: 2 }, elevation: 4,
+                    }}
+                >
+                    <View
+                        style={{
+                            backgroundColor: "#c62828", paddingVertical: 6, alignItems: "center",
+                            borderBottomWidth: 3, borderBottomColor: "#7f1d1d",
+                        }}
+                    >
+                        <Text style={{ fontSize: 20, fontWeight: "bold", color: "#fff3d6" }}>
+                            Level {level.id}
+                        </Text>
+                    </View>
+
+                    <View style={{ padding: 12, gap: 8, alignItems: "stretch" }}>
+                        <Text style={{ fontSize: 12, fontWeight: "bold", color: "#4a2f14" }}>Goals</Text>
+
+                        {level.goals.map((g, i) => (
+                            <View
+                                key={i}
+                                style={{
+                                    flexDirection: "row", alignItems: "center", gap: 8,
+                                    backgroundColor: "#ffffff", borderRadius: 8,
+                                    borderWidth: 2, borderColor: "#e8d5a8",
+                                    paddingHorizontal: 10, paddingVertical: 4
+                                }}
+                            >
+                                <Text style={{ fontSize: 22 }}>{GOAL_INFO[g.type].emoji}</Text>
+                                <Text style={{ fontSize: 14, fontWeight: "600", color: "#4a2f14"}}>
+                                    {goalText(g.type, g.amount)}
+                                </Text>
+                            </View>
+                        ))}
+
+                        <View
+                            style={{
+                                backgroundColor: "#ffd54f", borderRadius: 8,
+                                borderWidth: 2, borderColor: "#c79100",
+                                paddingVertical: 4, paddingHorizontal: 8,
+                            }}
+                        >
+                            <Text style={{ fontSize: 14, textAlign: "center", color: "#4a2f14", fontWeight:"600" }}>
+                                <Text style={{fontSize:22, fontWeight:"bold"}}>⏱️</Text>{" "}
+                                Record Time{"  "}
+                                <Text style={{ fontSize:18 ,fontWeight: "bold" }}>{formatTime(level.targetTime)}</Text>
+                            </Text>
+                        </View>
+
+                        <Pressable
+                            onPress={() => {
+                                setIntroOpen(false)
+                                play("buttonClick")
+                            }}
+                            style={{
+                                backgroundColor: "#6aa53a", borderRadius: 10,
+                                borderWidth: 3, borderColor: "#3f7a24",
+                                paddingVertical: 10, alignItems: "center"
+                            }}
+                        >
+                            <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>Start</Text>
+                        </Pressable>
+                    </View>
                 </View>
             </PopOverlay>
 

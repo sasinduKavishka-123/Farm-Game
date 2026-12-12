@@ -270,7 +270,7 @@ export const LEVELS: LevelDef[] = [
             { type: "tshirt", amount: 8 },
             { type: "cheese", amount: 8 }
         ],
-        targetTime: 120,
+        targetTime: 130,
         startMoney:20000,
         factories: ["bakery", "tailor", "cheese"]
     },

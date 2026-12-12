@@ -4,9 +4,7 @@ import {
     ANIMALS, PRODUCTS, ProductType, FLOTER_TIME, START_MONEY, LEVELS, GoalType, emptyStock, AnimalType,
     isAnimal, isProduct, FACTORY_ORDER, FactoryType, FACTORY_W, FACTORY_GAP, FACTORY_H, FACTORIES,
     batchSize, OUTPUT_SPREAD, MAX_FACTORY_LEVEL, nextUpgradeCost, warehouseCapacity, truckCapacity,
-    truckTripTime, MAX_BUILDING_LEVEL, nextWarehouseCost, nextTruckCost,
-    FACTORY_SIDE_GAP,
-    FACTORY_TOP_MIN
+    truckTripTime, MAX_BUILDING_LEVEL, nextWarehouseCost, nextTruckCost, FACTORY_SIDE_GAP, FACTORY_TOP_MIN
 } from "./config";
 import { Entity, FactoryState, Floater, GameEvent, GoalState, Truck } from "./types";
 

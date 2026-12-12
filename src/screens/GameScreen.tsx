@@ -3,17 +3,14 @@ import { EntityLayer } from '@/components/EntityLayer'
 import PopOverlay from '@/components/PopOverlay'
 import { SettingsPanel } from '@/components/SettingPanel'
 import {
-    ANIMALS, AnimalType, FACTORIES, FACTORY_H, FACTORY_TOTAL_H, FACTORY_W, FLOTER_TIME, GOAL_INFO, isAnimal,
-    isProduct,
-    LEVELS, MAX_BUILDING_LEVEL, MAX_FACTORY_LEVEL, nextBatchSize, nextTruckCost, nextUpgradeCost, nextWarehouseCost, PRODUCTS, ProductType, truckCapacity, UPGRADE_GAP, UPGRADE_H,
-    UPGRADE_W,
-    warehouseCapacity
+    ANIMALS, AnimalType, FACTORIES, FACTORY_H, FACTORY_W, GOAL_INFO, isProduct,
+    LEVELS, MAX_FACTORY_LEVEL, nextBatchSize, nextTruckCost, nextUpgradeCost, nextWarehouseCost,
+    PRODUCTS, ProductType, truckCapacity, UPGRADE_GAP, UPGRADE_H, UPGRADE_W, warehouseCapacity
 } from '@/engine/config'
 import { Entity } from '@/engine/types'
 import { useGameLoop } from '@/hooks/useGameLoop'
 import { useProgress } from '@/save/ProgressContext'
 import { useRouter } from 'expo-router'
-import { StatusBar } from "expo-status-bar"
 import { useCallback, useEffect, useState } from 'react'
 import { AppState, Image, Pressable, Text, View } from 'react-native'
 
@@ -566,7 +563,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
             <PopOverlay visible={panelOpen} zIndex={10} onBackdropPress={closePanel}>
                 <View
                     style={{
-                        width: 445, backgroundColor: "#fff3d6",
+                        width: 465, backgroundColor: "#fff3d6",
                         borderRadius: 16, borderWidth: 4, borderColor: "#8d5a2b",
                         overflow: "hidden",
                         shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 3,
@@ -597,8 +594,8 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                     <Pressable
                                         key={t}
                                         onPress={() => {
-                                            engine.loadToTruck(t)
-                                            play("buttonClick")
+                                            engine.loadToTruck(t) ?
+                                                play("buttonClick") : play("error")
                                         }}
                                         style={{
                                             backgroundColor: "#ffffff", borderRadius: 10,

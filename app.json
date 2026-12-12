@@ -20,7 +20,8 @@
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
-      ]
+      ],
+      "package": "com.sasindukavishka.barnrush"
     },
     "plugins": [
       "expo-router",
@@ -28,7 +29,7 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76,
+          "imageWidth": 220,
           "resizeMode": "contain",
           "backgroundColor": "#87ceeb"
         }

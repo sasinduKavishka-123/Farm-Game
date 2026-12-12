@@ -204,7 +204,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 resizeMode="stretch"
                 style={{
                     position: "absolute",
-                    left: -8, top: -10,
+                    left: -8, top: -24,
                     width: (engine.width + 50),
                     height: engine.width * 9 / 16 - 60
                 }}

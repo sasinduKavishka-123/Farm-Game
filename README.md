@@ -14,7 +14,7 @@ A casual 2D farm management game for Android, built with React Native and Expo. 
 
 ## 📲 Download
 
-**[Download the latest APK](https://expo.dev/accounts/sasindukavishka/projects/barn-rush/builds/e712d563-5560-4907-8497-458ac685b9f2)**
+**[Download the latest APK](https://expo.dev/accounts/sasindukavishka/projects/barn-rush/builds/a452d242-581f-4433-8a40-20b5ddb8eb19)**
 
 1. Open the link on your Android phone and tap **Install**.
 2. If Android asks, allow installs from this source.

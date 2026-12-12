@@ -266,6 +266,17 @@ export const LEVELS: LevelDef[] = [
     {
         id: 9,
         goals: [
+            { type: "bread", amount: 8 },
+            { type: "tshirt", amount: 8 },
+            { type: "cheese", amount: 8 }
+        ],
+        targetTime: 120,
+        startMoney:20000,
+        factories: ["bakery", "tailor", "cheese"]
+    },
+    {
+        id: 10,
+        goals: [
             { type: "bread", amount: 50 },
             { type: "tshirt", amount: 30 },
             { type: "cheese", amount: 10 }

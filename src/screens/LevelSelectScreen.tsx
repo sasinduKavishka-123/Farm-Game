@@ -6,6 +6,7 @@ import { getStars, isUnlocked } from '@/save/progress'
 import { useProgress } from '@/save/ProgressContext'
 import { useRouter } from 'expo-router'
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 const BG = require("../../assets/images/level-select.jpeg")
 
@@ -87,7 +88,8 @@ export default function LevelSelectScreen() {
             </View>
 
             {/* ******* Back button ********* */}
-            <Pressable
+            <SafeAreaView>
+                <Pressable
                 onPress={() => {
                     play("buttonClick")
                     router.back()
@@ -97,12 +99,17 @@ export default function LevelSelectScreen() {
                     flexDirection: "row", alignItems: "center", gap: 6,
                     backgroundColor: "#fff3d6", borderRadius: 14,
                     borderWidth: 3, borderColor: "#5d4037",
-                    paddingHorizontal: 16, paddingVertical: 8
+                    paddingHorizontal: 20, paddingVertical: 8
                 }}
             >
                 <Text style={{ fontSize: 15, fontWeight: "bold", color: "#5d4037" }}>Back</Text>
             </Pressable>
+            </SafeAreaView>
 
+
+            {/* ************************
+                    Development 
+            **************************** */}
             {__DEV__ && (
                 <Pressable
                     onPress={resetProgress}

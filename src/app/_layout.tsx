@@ -30,7 +30,10 @@ export default function RootLayout() {
     return (
         <ProgressProvider>
             <StatusBar hidden/>
-            <Stack screenOptions={{ headerShown: false }} />
+            <Stack screenOptions={{ 
+                headerShown: false,
+                animation:"fade"
+            }} />
         </ProgressProvider>
     )
 }

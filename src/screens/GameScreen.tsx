@@ -553,12 +553,12 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                 }}
                 style={{
                     position: "absolute", bottom: 12, left: 12,
-                    backgroundColor: "#ee1a05", borderRadius: 12,
-                    borderWidth: 3, borderColor: "#7f1d1d",
+                    backgroundColor: "#fff3d6", borderRadius: 12,
+                    borderWidth: 3, borderColor: "#5d4037",
                     paddingHorizontal: 20, paddingVertical: 8
                 }}
             >
-                <Text style={{ color: "#fff3d6", fontWeight: "bold", fontSize: 15 }}>Menu</Text>
+                <Text style={{ color: "#5d4037", fontWeight: "800", fontSize: 15 }}>Menu</Text>
             </Pressable>
 
 
@@ -752,84 +752,80 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
             <PopOverlay visible={showBaner} zIndex={25}>
                 <View
                     style={{
-                        width: 320, backgroundColor: "#fff8e1", borderRadius: 16,
-                        borderWidth: 3, borderColor: "#ffb300",
-                        padding: 18, gap: 8, alignItems: "center",
+                        width: 340, backgroundColor: "#fff3d6",
+                        borderRadius: 16, borderWidth: 4, borderColor: "#8d5a2b",
+                        overflow: "hidden",
+                        shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 3,
+                        shadowOffset: { width: 0, height: 2 }, elevation: 4,
                     }}
                 >
-                    <Text style={{ fontSize: 22, fontWeight: "bold" }}>levelCompleted</Text>
+                    <View
+                        style={{
+                            backgroundColor: "#c62828", paddingVertical: 6, alignItems: "center",
+                            borderBottomWidth: 3, borderBottomColor: "#7f1d1d",
+                        }}
+                    >
+                        <Text style={{ fontSize: 20, fontWeight: "bold", color: "#fff3d6" }}>
+                            Level Complete!
+                        </Text>
+                    </View>
 
-                    <Text style={{ fontSize: 30 }}>
-                        {"⭐".repeat(stars)}{"☆".repeat(2 - stars)}
-                    </Text>
+                    <View style={{ padding: 12, gap: 8, alignItems: "center" }}>
 
-                    <Text style={{ fontSize: 14 }}>
-                        Time {formatTime(levelTime)} / {formatTime(targetTime)}
-                    </Text>
+                        <Text style={{ fontSize: 42 }}>
+                            {"⭐".repeat(stars)}{"☆".repeat(2 - stars)}
+                        </Text>
 
-                    <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
-                        <Pressable
-                            onPress={goToLevelSelect}
-                            style={{ backgroundColor: "#e57373", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 }}
+                        <View
+                            style={{
+                                alignSelf: "stretch", backgroundColor: "#ffd54f", borderRadius: 8,
+                                borderWidth: 2, borderColor: "#c79100",
+                                paddingVertical: 4, paddingHorizontal: 8, marginTop: 16, marginBottom: 12
+                            }}
                         >
-                            <Text style={{ color: "#fff", fontWeight: "bold" }}>Levels</Text>
-                        </Pressable>
+                            <Text style={{ fontSize: 18, textAlign: "center", color: "#4a2f14" }}>
+                                ⏱️ Time{" "}
+                                <Text style={{ fontWeight: "bold" }}>{formatTime(levelTime)}</Text>
+                                {" / "}
+                                {formatTime(targetTime)}
+                            </Text>
+                        </View>
 
-                        <Pressable
-                            onPress={handleReset}
-                            style={{ backgroundColor: "#ffb300", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 }}
-                        >
-                            <Text style={{ color: "#fff", fontWeight: "bold" }}>Play Again</Text>
-                        </Pressable>
+                        <View style={{ flexDirection: "row", gap: 8, alignSelf: "stretch" }}>
+                            <Pressable
+                                onPress={() => {
+                                    play("buttonClick")
+                                    goToLevelSelect()
+                                }}
+                                style={{
+                                    flex: 1, alignItems: "center", paddingVertical: 10,
+                                    backgroundColor: "#c62828", borderRadius: 10,
+                                    borderWidth: 3, borderColor: "#7f1d1d"
+                                }}
+                            >
+                                <Text style={{ color: "#fff3d6", fontWeight: "bold", fontSize: 14 }}>Levels</Text>
+                            </Pressable>
+
+                            <Pressable
+                                onPress={() => {
+                                    play("buttonClick")
+                                    handleReset()
+                                }}
+                                style={{
+                                    flex: 1, alignItems: "center", paddingVertical: 10,
+                                    backgroundColor: "#ffd54f", borderRadius: 10,
+                                    borderWidth: 3, borderColor: "#c79100"
+                                }}
+                            >
+                                <Text style={{ color: "#4a2f14", fontWeight: "bold", fontSize: 14 }}>Play Again</Text>
+                            </Pressable>
+
+                        </View>
                     </View>
                 </View>
             </PopOverlay>
 
-
             {/* ************* Intro Panel ********************* */}
-            <PopOverlay visible={false} zIndex={18} startDuration={1000}>
-                <View
-                    style={{
-                        width: 300, backgroundColor: "#fff8e1", borderRadius: 16,
-                        borderWidth: 3, borderColor: "#ffb300",
-                        padding: 16, gap: 10, alignItems: "stretch",
-                    }}
-                >
-                    <Text style={{ fontSize: 22, fontWeight: "bold", textAlign: "center" }}>
-                        Level {level.id}
-                    </Text>
-
-                    <Text style={{ fontSize: 13, fontWeight: "bold" }}>Goals</Text>
-                    {level.goals.map((g, i) => (
-                        <View
-                            key={i}
-                            style={{
-                                flexDirection: "row", alignItems: "center", gap: 8,
-                                backgroundColor: "#fff", borderRadius: 8,
-                                paddingHorizontal: 10, paddingVertical: 6
-                            }}
-                        >
-                            <Text style={{ fontSize: 22 }}>{GOAL_INFO[g.type].emoji}</Text>
-                            <Text style={{ fontSize: 14 }}>{goalText(g.type, g.amount)}</Text>
-                        </View>
-                    ))}
-
-                    <Text style={{ fontSize: 13, textAlign: "center" }}>
-                        ⏱️ Finish within <Text style={{ fontWeight: "bold" }}>{formatTime(level.targetTime)}</Text> for the bonus star
-                    </Text>
-
-                    <Pressable
-                        onPress={() => {
-                            setIntroOpen(false)
-                            play("buttonClick")
-                        }}
-                        style={{ backgroundColor: "#4caf50", borderRadius: 10, padding: 12, alignItems: "center" }}
-                    >
-                        <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>Start</Text>
-                    </Pressable>
-                </View>
-            </PopOverlay>
-
             <PopOverlay visible={introOpen} zIndex={18} startDuration={1000}>
                 <View
                     style={{
@@ -865,7 +861,7 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                 }}
                             >
                                 <Text style={{ fontSize: 22 }}>{GOAL_INFO[g.type].emoji}</Text>
-                                <Text style={{ fontSize: 14, fontWeight: "600", color: "#4a2f14"}}>
+                                <Text style={{ fontSize: 14, fontWeight: "600", color: "#4a2f14" }}>
                                     {goalText(g.type, g.amount)}
                                 </Text>
                             </View>
@@ -878,10 +874,10 @@ export default function GameScreen({ levelIndex = 0 }: { levelIndex?: number }) 
                                 paddingVertical: 4, paddingHorizontal: 8,
                             }}
                         >
-                            <Text style={{ fontSize: 14, textAlign: "center", color: "#4a2f14", fontWeight:"600" }}>
-                                <Text style={{fontSize:22, fontWeight:"bold"}}>⏱️</Text>{" "}
+                            <Text style={{ fontSize: 14, textAlign: "center", color: "#4a2f14", fontWeight: "600" }}>
+                                <Text style={{ fontSize: 22, fontWeight: "bold" }}>⏱️</Text>{" "}
                                 Record Time{"  "}
-                                <Text style={{ fontSize:18 ,fontWeight: "bold" }}>{formatTime(level.targetTime)}</Text>
+                                <Text style={{ fontSize: 18, fontWeight: "bold" }}>{formatTime(level.targetTime)}</Text>
                             </Text>
                         </View>
 

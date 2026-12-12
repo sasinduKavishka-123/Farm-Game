@@ -1,56 +1,91 @@
-# Welcome to your Expo app 👋
+#  Barn Rush
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A casual 2D farm management game for Android, built with React Native and Expo. Buy animals, collect their products, process them in factories and send the truck to the city to earn money before time runs out.
 
-## Get started
+<p align="center">
+  <img src="assets/screenshots/SS-1.jpeg" width="47%" />
+  <img src="assets/screenshots/SS-2.jpeg" width="47%" />
+  <img src="assets/screenshots/SS-3.jpeg" width="47%" />
+  <img src="assets/screenshots/SS-4.jpeg" width="47%" />
+  <img src="assets/screenshots/SS-5.jpeg" width="47%" />
+  <img src="assets/screenshots/SS-6.jpeg" width="47%" />
+  <img src="assets/screenshots/SS-7.jpeg" width="47%" />
+</p>
 
-1. Install dependencies
+## 📲 Download
 
-   ```bash
-   npm install
-   ```
+**[Download the latest APK](https://expo.dev/accounts/sasindukavishka/projects/barn-rush/builds/e712d563-5560-4907-8497-458ac685b9f2)**
 
-2. Start the app
+1. Open the link on your Android phone and tap **Install**.
+2. If Android asks, allow installs from this source.
+3. Open **Barn Rush** and play.
 
-   ```bash
-   npx expo start
-   ```
+## 🎮 How to play
 
-In the output, you'll find options to open the app in a
+- **Buy animals** from the shop at the top left: chickens (eggs), cows (milk) and sheep (wool).
+- **Tap products** on the ground to store them in the warehouse. If the warehouse is full, products stay on the ground and spoil.
+- **Process goods in factories:** tap a factory to turn eggs into bread, milk into cheese, or wool into t-shirts, which are worth more.
+- **Load the truck:** tap the warehouse, choose what to sell, and send the truck to the city. Money arrives when it returns.
+- **Upgrade** the warehouse, the truck and the factories to carry and process more.
+- **Reach every goal** to complete the level. Finish under the target time for the bonus star.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## ✨ Features
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- 10 levels with different goals, start money and animals
+- 3 animals, 6 products and 3 upgradeable factories
+- Warehouse and truck with a selectable cargo panel
+- Star ratings, level unlocking and saved progress
+- Sound effects, background music
+- Landscape layout with animated panels
 
-## Get a fresh project
+## 🛠️ Built with
 
-When you're ready, run:
+- [React Native](https://reactnative.dev/) and [Expo](https://expo.dev/) (Expo Router)
+- TypeScript
+- `expo-audio` for sound and music
+- `@react-native-async-storage/async-storage` for saved progress
+- EAS Build for the Android APK
 
-```bash
-npm run reset-project
+## 🧩 How it works
+
+The game logic lives in a plain TypeScript engine, separate from the UI.
+
+```
+app/                 Expo Router routes (home, levels, play/[levelId])
+src/
+  engine/            Game engine, config (animals, products, factories, levels)
+  hooks/             Game loop hook
+  components/        Entity layer, panels, overlays
+  screens/           Home, level select and game screens
+  audio/             Audio manager and sound definitions
+  save/              Progress storage and context
+assets/              Images, icons and sounds
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+- **Engine:** owns all game state and an `update(dt)` method. It has no React code.
+- **Game loop:** calls the engine every frame. The entity layer re-renders every frame, and the HUD updates about 10 times per second.
+- **Config-driven:** animals, products, factories, upgrades and levels are all data in `src/engine/config.ts`, so adding content means adding entries.
+- **Events:** the engine queues events (truck arrived, factory done) and the game loop plays the matching sounds.
 
-### Other setup steps
+## 🚀 Run locally
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+git clone https://github.com/sasinduKavishka-123/Farm-Game.git
+cd farm-game
+npm install
+npx expo start
+```
 
-## Learn more
+Scan the QR code with **Expo Go** on your phone, or press `a` to open an Android emulator.
 
-To learn more about developing your project with Expo, look at the following resources:
+## 🎨 Credits
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- Art: generated with Gemini AI
+- Sound effects and music: [Pixabay](https://pixabay.com/)
+- Inspired by the time-management genre of games like Farm Frenzy.  
 
-## Join the community
+  ### **All art, names and code in this project are original**.
 
-Join our community of developers creating universal apps.
+## 👤 Author
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### [Sasindu Kavishka](https://github.com/sasinduKavishka-123)

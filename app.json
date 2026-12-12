@@ -2,7 +2,7 @@
   "expo": {
     "name": "Barn Rush",
     "slug": "barn-rush",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "orientation": "landscape",
     "icon": "./assets/images/icon.png",
     "scheme": "barnrush",
